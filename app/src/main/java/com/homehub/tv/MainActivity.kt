@@ -4,11 +4,15 @@ import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.TextUtils
+import android.util.Base64
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
@@ -20,6 +24,7 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 
 class MainActivity : AppCompatActivity() {
 
@@ -30,10 +35,15 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
         hideSystemUI()
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#080d1a"))
+            setBackgroundColor(Color.parseColor("#060913"))
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
             isFocusable = true
             isFocusableInTouchMode = true
             requestFocus()
@@ -43,6 +53,8 @@ class MainActivity : AppCompatActivity() {
                 domStorageEnabled = true
                 databaseEnabled = true
                 allowFileAccess = true
+                useWideViewPort = true
+                loadWithOverviewMode = true
                 mediaPlaybackRequiresUserGesture = false
                 cacheMode = WebSettings.LOAD_DEFAULT
             }
@@ -76,7 +88,7 @@ class MainActivity : AppCompatActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             webView.evaluateJavascript(
-                "(function(){var ss=document.getElementById('screensaverOverlay');if(ss&&ss.classList.contains('active')){ss.click();return true;}var open=['studioModal','perfModal','familyModal'].find(function(id){var el=document.getElementById(id);return el&&el.classList.contains('open');});if(open){document.getElementById(open).classList.remove('open');return true;}return false;})()"
+                "(function(){var ss=document.getElementById('screensaverOverlay');if(ss&&ss.classList.contains('active')){ss.click();return true;}var open=['allAppsModal','studioModal','perfModal','familyModal'].find(function(id){var el=document.getElementById(id);return el&&el.classList.contains('open');});if(open){document.getElementById(open).classList.remove('open');return true;}return false;})()"
             ) { result ->
                 if (result != "true") {
                     moveTaskToBack(true)
@@ -85,6 +97,21 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    private fun drawableToBase64(drawable: Drawable): String {
+        return try {
+            val size = 64
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+            val baos = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.PNG, 85, baos)
+            Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+        } catch (_: Exception) {
+            ""
+        }
     }
 
     inner class AndroidTVBridge {
@@ -101,7 +128,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     false
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 false
             }
         }
@@ -135,16 +162,25 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getInstalledApps(): String {
             val arr = JSONArray()
+            val seen = HashSet<String>()
             try {
                 val pm = packageManager
-                val packages = pm.getInstalledApplications(0)
-                for (appInfo in packages) {
-                    val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                    if (!isSystem && appInfo.packageName != packageName) {
+                val intents = listOf(
+                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER),
+                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                )
+                for (intent in intents) {
+                    val resolved = pm.queryIntentActivities(intent, 0)
+                    for (ri in resolved) {
+                        val pkg = ri.activityInfo.packageName
+                        if (pkg == packageName || !seen.add(pkg)) continue
+                        val label = ri.loadLabel(pm).toString()
+                        val iconB64 = drawableToBase64(ri.loadIcon(pm))
                         val obj = JSONObject()
-                        obj.put("name", pm.getApplicationLabel(appInfo).toString())
-                        obj.put("pkg", appInfo.packageName)
-                        obj.put("ram", "تطبيق مثبت")
+                        obj.put("name", label)
+                        obj.put("pkg", pkg)
+                        obj.put("iconData", iconB64)
+                        obj.put("tag", "تطبيق TV")
                         arr.put(obj)
                     }
                 }
