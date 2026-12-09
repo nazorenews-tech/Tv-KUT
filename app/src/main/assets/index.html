@@ -9,12 +9,11 @@
 
     :root {
       --bg-primary: #050811;
-      --panel-bg: #080d1a;
-      --card-bg: rgba(18, 26, 46, 0.92);
-      --sidebar-bg: rgba(10, 15, 30, 0.97);
+      --panel-bg: #070b16;
+      --card-bg: rgba(16, 23, 42, 0.92);
       --border: rgba(255, 255, 255, 0.14);
       --text-primary: #ffffff;
-      --text-secondary: rgba(255, 255, 255, 0.74);
+      --text-secondary: rgba(255, 255, 255, 0.72);
       --accent: #38bdf8;
       --accent-2: #818cf8;
       --clock-color: #ffffff;
@@ -22,10 +21,10 @@
       --font-main: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
     }
 
-    body[data-theme="oled"] { --bg-primary: #000000; --panel-bg: #030305; --card-bg: rgba(14, 14, 18, 0.96); --sidebar-bg: rgba(6, 6, 8, 0.98); }
-    body[data-theme="warm"] { --bg-primary: #140e0b; --panel-bg: #16100c; --card-bg: rgba(36, 26, 20, 0.94); --sidebar-bg: rgba(20, 14, 10, 0.98); }
-    body[data-theme="heritage"] { --bg-primary: #031510; --panel-bg: #041711; --card-bg: rgba(8, 38, 29, 0.94); --sidebar-bg: rgba(3, 18, 13, 0.98); }
-    body[data-theme="royal"] { --bg-primary: #0d061a; --panel-bg: #0f071e; --card-bg: rgba(26, 13, 48, 0.94); --sidebar-bg: rgba(13, 6, 26, 0.98); }
+    body[data-theme="oled"] { --bg-primary: #000000; --panel-bg: #020204; --card-bg: rgba(14, 14, 18, 0.96); }
+    body[data-theme="warm"] { --bg-primary: #140e0b; --panel-bg: #150f0b; --card-bg: rgba(36, 26, 20, 0.94); }
+    body[data-theme="heritage"] { --bg-primary: #031510; --panel-bg: #041711; --card-bg: rgba(8, 38, 29, 0.94); }
+    body[data-theme="royal"] { --bg-primary: #0d061a; --panel-bg: #0e061c; --card-bg: rgba(26, 13, 48, 0.94); }
 
     body[data-color="snow"] { --accent: #38bdf8; --accent-2: #e0f2fe; --clock-color: #ffffff; --clock-glow: rgba(255, 255, 255, 0.35); }
     body[data-color="gold"] { --accent: #f59e0b; --accent-2: #fde68a; --clock-color: #fef3c7; --clock-glow: rgba(245, 158, 11, 0.55); }
@@ -45,7 +44,6 @@
       user-select: none;
     }
 
-    /* Fullscreen Wallpaper */
     .wallpaper-layer {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-size: cover; background-position: center; background-repeat: no-repeat;
@@ -56,7 +54,6 @@
       background: linear-gradient(180deg, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0.05) 42%, rgba(0,0,0,0.2) 68%, rgba(0,0,0,0.82) 100%);
     }
 
-    /* 60fps Hardware-Accelerated Focus */
     .tv-focus {
       outline: none; cursor: pointer;
       transform: translate3d(0, 0, 0);
@@ -69,57 +66,62 @@
       z-index: 10;
     }
 
-    /* ==================== LUXURY SEQUENCED SPLASH SCREEN ==================== */
+    /* ==================== NETFLIX-STYLE "M" INTRO SPLASH ==================== */
     .splash-screen {
       position: fixed; inset: 0; z-index: 600;
-      background: radial-gradient(circle at 50% 45%, #111d3a 0%, #050812 68%, #000000 100%);
+      background: #000000;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       overflow: hidden;
-      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
     }
-    .splash-screen.hidden { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
-    .splash-ambient-ring {
-      position: absolute; width: 460px; height: 460px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(168,85,247,0.08) 45%, transparent 72%);
-      animation: ambientPulse 2.8s ease-in-out infinite;
-      pointer-events: none;
+    .splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .nf-stage {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    @keyframes ambientPulse { 0%, 100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.12); opacity: 1; } }
-
-    .splash-step {
-      position: absolute; text-align: center; padding: 0 24px;
-      opacity: 0; transform: translate3d(0, 22px, 0) scale(0.96);
-      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-      pointer-events: none;
+    .nf-m-logo {
+      width: 190px; height: 150px; position: relative;
+      animation: nfZoomIn 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .splash-step.active { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    .splash-step.exit { opacity: 0; transform: translate3d(0, -18px, 0) scale(1.04); }
-
-    .splash-step-1-text { font-size: clamp(2.4rem, 5.5vw, 4.4rem); font-weight: 900; color: #ffffff; letter-spacing: 1px; }
-    .splash-step-2-text { font-size: clamp(1.8rem, 4vw, 3.2rem); font-weight: 800; color: var(--accent-2); }
-
-    .splash-brand-en {
-      font-size: clamp(3.2rem, 7.5vw, 6.2rem); font-weight: 900; letter-spacing: 8px;
-      background: linear-gradient(135deg, #ffffff 10%, #bae6fd 45%, #38bdf8 80%, #fde68a 100%);
+    @keyframes nfZoomIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      25% { transform: scale(1); opacity: 1; }
+      72% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 42px rgba(229, 9, 20, 0.75)); }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    .nf-brand-reveal {
+      position: absolute; text-align: center; opacity: 0;
+      animation: nfBrandIn 1.3s ease forwards 1.45s;
+    }
+    @keyframes nfBrandIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      45% { opacity: 1; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+    .nf-title-en {
+      font-size: clamp(2.8rem, 6.8vw, 5.5rem); font-weight: 900; letter-spacing: 8px;
+      background: linear-gradient(135deg, #ffffff 10%, #fca5a5 48%, #ef4444 90%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 12px 40px rgba(56, 189, 248, 0.35));
+      filter: drop-shadow(0 8px 34px rgba(229, 9, 20, 0.55));
     }
-    .splash-brand-ar { font-size: clamp(1.7rem, 3.5vw, 2.7rem); font-weight: 900; color: #ffffff; margin-top: 6px; }
-    .splash-loader-wrap {
-      position: absolute; bottom: 14%; width: min(380px, 72vw); display: flex; flex-direction: column; align-items: center; gap: 10px;
+    .nf-title-ar {
+      font-size: clamp(1.5rem, 3.2vw, 2.4rem); font-weight: 900; color: #f8fafc; margin-top: 4px;
+      letter-spacing: 1px;
     }
-    .splash-track { width: 100%; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
-    .splash-bar { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #fde68a); transition: width 0.45s ease; }
-    .splash-status { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+    .nf-spectrum {
+      position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
+      width: 260px; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #ef4444, #f59e0b, #38bdf8, transparent);
+      animation: spectrumGlow 1.5s ease-in-out infinite;
+    }
+    @keyframes spectrumGlow { 0%,100% { opacity: 0.4; width: 180px; } 50% { opacity: 1; width: 320px; } }
 
     /* ==================== CLEAN HOME SCREEN ==================== */
     .home-screen {
       position: relative; z-index: 2;
-      width: 100vw; height: 100vh;
-      padding: 22px 34px 26px;
+      width: 100vw; height: 100vh; padding: 22px 34px 26px;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-
     .top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
     .top-corner-clock { display: none; text-align: start; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
     .top-corner-clock.active { display: block; }
@@ -127,44 +129,30 @@
     .top-clock { font-size: clamp(2.4rem, 4.2vw, 3.6rem); font-weight: 900; line-height: 1; color: var(--clock-color); }
     .top-date { font-size: 0.88rem; font-weight: 700; color: rgba(255,255,255,0.86); margin-top: 3px; }
 
-    .top-right-pills { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
-    .glass-btn {
+    .settings-trigger {
+      margin-inline-start: auto;
       display: inline-flex; align-items: center; gap: 8px;
       padding: 10px 18px; border-radius: 999px;
-      background: rgba(12, 18, 32, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(12, 18, 32, 0.72); border: 1px solid rgba(255, 255, 255, 0.22);
       color: #ffffff; font-family: inherit; font-size: 0.92rem; font-weight: 800;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
     }
-    .glass-btn:focus, .glass-btn:hover { background: rgba(255, 255, 255, 0.24); }
-    .ayham-pill { border-color: rgba(56, 189, 248, 0.55); background: rgba(10, 24, 48, 0.78); }
+    .settings-trigger:focus, .settings-trigger:hover { background: rgba(255, 255, 255, 0.24); }
 
-    /* ==================== 8 DISTINCT CLOCK DESIGNS ==================== */
-    .center-clock-stage {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; margin-top: -10px; pointer-events: none;
-    }
+    /* ==================== 8 DISTINCT HOME CLOCKS ==================== */
+    .center-clock-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-top: -10px; pointer-events: none; }
     .center-clock-stage.hidden { display: none; }
-
-    /* Foreground Depth SVG (Mountain / Desert Dunes) */
     .depth-fg-svg { display: none; position: absolute; bottom: -28px; left: 50%; transform: translateX(-50%); width: min(760px, 90vw); height: auto; z-index: 4; pointer-events: none; }
 
-    /* 1. وراء الجبل (Behind the Mountain Depth Effect) */
     .clock-style-mountain .hero-card { position: relative; z-index: 2; padding-bottom: 24px; }
     .clock-style-mountain .hero-meta { font-size: 1.15rem; font-weight: 800; color: #e2e8f0; margin-bottom: -10px; text-shadow: 0 2px 12px rgba(0,0,0,0.8); }
-    .clock-style-mountain .hero-time {
-      font-size: clamp(6.6rem, 15.5vw, 12.2rem); font-weight: 900; line-height: 0.88; letter-spacing: -4px;
-      color: var(--clock-color); text-shadow: 0 12px 40px rgba(0,0,0,0.55);
-    }
+    .clock-style-mountain .hero-time { font-size: clamp(6.6rem, 15.5vw, 12.2rem); font-weight: 900; line-height: 0.88; letter-spacing: -4px; color: var(--clock-color); text-shadow: 0 12px 40px rgba(0,0,0,0.55); }
     .clock-style-mountain .depth-fg-mountain { display: block; }
     .clock-style-mountain .hero-sub-pill { position: relative; z-index: 5; margin-top: 4px; }
 
-    /* 2. الساعة الصحراوية (Desert Horizon / Translucent Warm Sand) */
     .clock-style-desert .hero-card { position: relative; z-index: 2; padding-bottom: 18px; }
     .clock-style-desert .hero-meta { font-size: 1.2rem; font-weight: 800; color: #fde68a; letter-spacing: 1px; }
     .clock-style-desert .hero-time {
-      font-family: 'Changa', sans-serif;
-      font-size: clamp(6.4rem, 15vw, 11.8rem); font-weight: 800; line-height: 0.88;
+      font-family: 'Changa', sans-serif; font-size: clamp(6.4rem, 15vw, 11.8rem); font-weight: 800; line-height: 0.88;
       background: linear-gradient(180deg, rgba(255,251,235,0.95) 0%, rgba(253,230,138,0.85) 55%, rgba(217,119,6,0.45) 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 10px 30px rgba(180, 83, 9, 0.45));
@@ -172,96 +160,78 @@
     .clock-style-desert .depth-fg-desert { display: block; }
     .clock-style-desert .hero-sub-pill { position: relative; z-index: 5; border-color: rgba(251, 191, 36, 0.35); background: rgba(45, 24, 8, 0.68); }
 
-    /* 3. النيون المفرّغ (Hollow Neon Outline) */
     .clock-style-neon .hero-meta { font-size: 1.15rem; font-weight: 800; color: var(--accent-2); }
-    .clock-style-neon .hero-time {
-      font-size: clamp(5.8rem, 13.5vw, 10.2rem); font-weight: 900; line-height: 0.94;
-      color: transparent; -webkit-text-stroke: 3.5px var(--accent-2);
-      filter: drop-shadow(0 0 18px var(--clock-glow));
-    }
+    .clock-style-neon .hero-time { font-size: clamp(5.8rem, 13.5vw, 10.2rem); font-weight: 900; line-height: 0.94; color: transparent; -webkit-text-stroke: 3.5px var(--accent-2); filter: drop-shadow(0 0 18px var(--clock-glow)); }
 
-    /* 4. ساعة القلاب الكلاسيكية (3D Flip Cards) */
     .clock-style-flip .hero-time { display: flex; align-items: center; gap: 14px; direction: ltr; font-size: clamp(4.8rem, 10.5vw, 8.2rem); font-weight: 900; }
-    .clock-style-flip .flip-card {
-      position: relative; background: linear-gradient(180deg, #1b243b 0%, #0f172a 50%, #090e1c 100%);
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 22px; padding: 12px 28px; color: var(--clock-color);
-      box-shadow: 0 16px 38px rgba(0,0,0,0.65);
-    }
-    .clock-style-flip .flip-card::after {
-      content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0,0,0,0.55);
-    }
+    .clock-style-flip .flip-card { position: relative; background: linear-gradient(180deg, #1b243b 0%, #0f172a 50%, #090e1c 100%); border: 1px solid rgba(255,255,255,0.22); border-radius: 22px; padding: 12px 28px; color: var(--clock-color); box-shadow: 0 16px 38px rgba(0,0,0,0.65); }
+    .clock-style-flip .flip-card::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0,0,0,0.55); }
     .clock-style-flip .flip-colon { color: var(--accent); animation: pulseColon 1.2s infinite; }
 
-    /* 5. العمودية الفخمة (Stacked Vertical) */
-    .clock-style-vertical .hero-time {
-      display: flex; flex-direction: column; align-items: center; line-height: 0.84;
-      font-size: clamp(5.2rem, 11vw, 8.6rem); font-weight: 900; color: var(--clock-color);
-      text-shadow: 0 8px 30px rgba(0,0,0,0.75);
-    }
+    .clock-style-vertical .hero-time { display: flex; flex-direction: column; align-items: center; line-height: 0.84; font-size: clamp(5.2rem, 11vw, 8.6rem); font-weight: 900; color: var(--clock-color); text-shadow: 0 8px 30px rgba(0,0,0,0.75); }
     .clock-style-vertical .v-min { color: var(--accent-2); opacity: 0.9; }
 
-    /* 6. البطاقة الزجاجية */
-    .clock-style-glass .hero-card {
-      background: rgba(10, 16, 30, 0.62); border: 1px solid rgba(255,255,255,0.24);
-      border-radius: 28px; padding: 20px 48px; box-shadow: 0 18px 48px rgba(0,0,0,0.55);
-    }
+    .clock-style-glass .hero-card { background: rgba(10, 16, 30, 0.62); border: 1px solid rgba(255,255,255,0.24); border-radius: 28px; padding: 20px 48px; box-shadow: 0 18px 48px rgba(0,0,0,0.55); }
     .clock-style-glass .hero-meta { font-size: 1.05rem; font-weight: 800; color: var(--accent-2); }
     .clock-style-glass .hero-time { font-size: clamp(4.8rem, 10.5vw, 8rem); font-weight: 900; line-height: 1; color: var(--clock-color); }
 
-    /* 7. الكلاسيكي السينمائي */
     .clock-style-classic .hero-meta { font-size: 1.15rem; font-weight: 800; color: rgba(255,255,255,0.92); text-shadow: 0 3px 14px rgba(0,0,0,0.75); }
     .clock-style-classic .hero-time { font-size: clamp(5.4rem, 12vw, 9.2rem); font-weight: 900; line-height: 0.95; color: var(--clock-color); text-shadow: 0 8px 36px rgba(0,0,0,0.7); }
 
     @keyframes pulseColon { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    .hero-sub-pill {
-      margin-top: 8px; display: inline-flex; align-items: center; gap: 14px;
-      padding: 6px 18px; border-radius: 999px;
-      background: rgba(8, 12, 24, 0.58); border: 1px solid rgba(255,255,255,0.16);
-      font-size: 0.9rem; font-weight: 800; color: rgba(255,255,255,0.94);
-    }
+    .hero-sub-pill { margin-top: 8px; display: inline-flex; align-items: center; gap: 14px; padding: 6px 18px; border-radius: 999px; background: rgba(8, 12, 24, 0.58); border: 1px solid rgba(255,255,255,0.16); font-size: 0.9rem; font-weight: 800; }
 
     /* ==================== BOTTOM APP DOCK ==================== */
     .bottom-area { display: flex; flex-direction: column; gap: 10px; }
     .dock-header { display: flex; align-items: flex-end; justify-content: space-between; padding-inline: 4px; }
     .focused-app-title { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 900; text-shadow: 0 4px 16px rgba(0,0,0,0.8); }
     .mini-status { display: flex; gap: 14px; font-size: 0.92rem; font-weight: 800; color: rgba(255,255,255,0.92); text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
-
     .app-dock { display: flex; align-items: center; gap: 14px; overflow-x: auto; padding: 10px 6px; scrollbar-width: none; }
     .app-dock::-webkit-scrollbar { display: none; }
-    .dock-tile {
-      flex: 0 0 auto; width: 146px; height: 92px; border-radius: 18px;
-      background: rgba(16, 22, 38, 0.74); border: 1px solid rgba(255,255,255,0.2);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      color: #fff; font-family: inherit; overflow: hidden;
-    }
+    .dock-tile { flex: 0 0 auto; width: 146px; height: 92px; border-radius: 18px; background: rgba(16, 22, 38, 0.74); border: 1px solid rgba(255,255,255,0.2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; font-family: inherit; overflow: hidden; }
     .dock-tile img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
     .dock-tile-icon { font-size: 1.9rem; font-weight: 900; line-height: 1; }
     .dock-tile-label { font-size: 0.78rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
 
-    /* ==================== SETTINGS HUB ==================== */
-    .settings-hub { position: fixed; inset: 0; z-index: 80; background: var(--panel-bg); display: none; grid-template-columns: 270px 1fr; }
-    .settings-hub.open { display: grid; }
-    .settings-sidebar { background: var(--sidebar-bg); border-inline-end: 1px solid var(--border); padding: 20px 16px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
-    .sidebar-brand { padding: 6px 10px 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
-    .sidebar-brand-title { font-size: 1.15rem; font-weight: 900; color: var(--accent); letter-spacing: 1px; }
-    .sidebar-brand-sub { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
-    .nav-tab {
-      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 12px;
-      background: transparent; border: 1px solid transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.9rem; font-weight: 800; text-align: start;
+    /* ==================== BRAND-NEW MODERN TOP-PILL BENTO SETTINGS ==================== */
+    .settings-hub {
+      position: fixed; inset: 0; z-index: 80;
+      background: radial-gradient(circle at top right, #0f1b38 0%, var(--panel-bg) 55%, #03050c 100%);
+      display: none; flex-direction: column; padding: 18px 28px; gap: 14px;
     }
-    .nav-tab.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: #ffffff; }
+    .settings-hub.open { display: flex; }
 
-    .settings-main { padding: 22px 28px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-    .main-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .main-title { font-size: 1.4rem; font-weight: 900; }
+    .settings-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .settings-brand { display: flex; align-items: center; gap: 12px; }
+    .settings-logo-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.25rem; color: #fff;
+    }
+
+    .settings-nav-pills {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 6px 4px; scrollbar-width: none;
+    }
+    .settings-nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto; padding: 9px 16px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--text-secondary); font-family: inherit; font-size: 0.88rem; font-weight: 800;
+    }
+    .nav-pill.active { background: var(--accent); color: #050d18; border-color: transparent; font-weight: 900; }
+
+    .settings-body { flex: 1; overflow-y: auto; padding: 4px; }
 
     .btn-action { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border); color: #fff; font-size: 0.88rem; font-weight: 800; font-family: inherit; }
     .btn-primary { background: var(--accent); color: #050d18; border-color: transparent; }
     .btn-danger { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fecaca; }
 
-    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    .box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .box-title { font-weight: 900; font-size: 0.96rem; color: var(--accent); }
     .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { padding: 8px 13px; border-radius: 11px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: #fff; font-family: inherit; font-size: 0.84rem; font-weight: 700; }
@@ -276,7 +246,7 @@
     .stat-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--text-secondary); }
     .stat-big { font-size: 2.5rem; font-weight: 900; color: #ffffff; }
     .progress-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.4s ease; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.35s ease; }
 
     .all-apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
     .grid-app-card { position: relative; height: 118px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #fff; font-family: inherit; padding: 10px; }
@@ -301,102 +271,112 @@
     .mem-card { height: 80px; border-radius: 13px; background: rgba(255,255,255,0.06); border: 2px solid var(--border); font-size: 2rem; color: #fff; }
     .mem-card.matched { border-color: #34d399; background: rgba(52,211,153,0.2); }
 
-    /* ==================== AYHAM VOICE ASSISTANT OVERLAY ==================== */
-    .ayham-overlay {
-      position: fixed; inset: 0; z-index: 480;
-      background: rgba(4, 8, 20, 0.88);
-      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px;
-    }
-    .ayham-overlay.open { display: flex; }
-    .ayham-orb {
-      width: 136px; height: 136px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7 55%, #1e1b4b 100%);
-      box-shadow: 0 0 48px rgba(56, 189, 248, 0.65);
-      display: flex; align-items: center; justify-content: center; font-size: 3.2rem;
-      animation: ayhamPulse 1.4s ease-in-out infinite;
-    }
-    @keyframes ayhamPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); box-shadow: 0 0 72px rgba(56, 189, 248, 0.9); } }
-    .ayham-title { font-size: 1.7rem; font-weight: 900; color: var(--accent-2); }
-    .ayham-transcript { font-size: 1.35rem; font-weight: 800; color: #ffffff; text-align: center; max-width: 720px; min-height: 40px; }
-    .ayham-reply { font-size: 1.15rem; font-weight: 700; color: #fde68a; text-align: center; max-width: 720px; }
-
     /* ==================== PERMISSIONS WIZARD ==================== */
     .wizard-modal { position: fixed; inset: 0; z-index: 350; background: rgba(4, 7, 16, 0.94); display: none; align-items: center; justify-content: center; padding: 24px; }
     .wizard-modal.open { display: flex; }
-    .wizard-box { width: min(780px, 95vw); background: var(--panel-bg); border: 1px solid var(--accent); border-radius: 24px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; max-height: 92vh; overflow-y: auto; }
+    .wizard-box { width: min(760px, 95vw); background: var(--panel-bg); border: 1px solid var(--accent); border-radius: 24px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; max-height: 92vh; overflow-y: auto; }
     .perm-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 15px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--border); }
 
-    /* ==================== 7 SCREENSAVER MODES ==================== */
-    .screensaver-screen { position: fixed; inset: 0; z-index: 200; background: #000; display: none; flex-direction: column; justify-content: space-between; padding: 30px 40px 26px; cursor: pointer; }
+    /* ==================== 8 DISTINCT SCREENSAVER WORLDS ==================== */
+    .screensaver-screen { position: fixed; inset: 0; z-index: 200; background: #000; display: none; flex-direction: column; justify-content: space-between; padding: 28px 38px 24px; cursor: pointer; }
     .screensaver-screen.active { display: flex; }
     .ss-bg { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; transition: background-image 1.2s ease; }
-    .ss-vignette { position: fixed; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0.42), rgba(0,0,0,0.2) 45%, rgba(0,0,0,0.8)); }
+    .ss-vignette { position: fixed; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0.42), rgba(0,0,0,0.18) 45%, rgba(0,0,0,0.8)); }
     .ss-layer { position: relative; z-index: 2; }
-    .ss-top { display: flex; justify-content: space-between; align-items: flex-start; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
-    .ss-center { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
-    .ss-giant-clock { font-size: clamp(4.8rem, 12vw, 9.2rem); font-weight: 900; line-height: 0.92; color: var(--clock-color); text-shadow: 0 8px 36px rgba(0,0,0,0.85); }
-    .ss-quran-pill { flex: 1; min-width: 300px; max-width: 720px; background: rgba(10, 14, 24, 0.76); border: 1px solid rgba(255,255,255,0.22); border-radius: 22px; padding: 20px 26px; }
-    .ss-quran-ayah { font-family: 'Amiri', Georgia, serif; font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.85; color: #fff; margin-top: 6px; }
-    .ss-bottom-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.22); }
-    .ss-stat-label { font-size: 0.82rem; color: rgba(255,255,255,0.72); font-weight: 700; }
-    .ss-stat-val { font-size: 1.05rem; font-weight: 900; margin-top: 2px; }
+    .ss-top { display: flex; justify-content: space-between; align-items: center; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+    .ss-theme-badge { padding: 5px 14px; border-radius: 999px; background: rgba(10,16,30,0.68); border: 1px solid rgba(255,255,255,0.22); font-size: 0.85rem; font-weight: 800; color: var(--accent-2); }
 
-    /* Screensaver Mountain & Desert Depth Modes */
-    .ss-mode-mountain .ss-center, .ss-mode-desert .ss-center { justify-content: center; text-align: center; }
-    .ss-mode-mountain .ss-quran-pill, .ss-mode-desert .ss-quran-pill { display: none; }
-    .ss-mode-mountain .ss-giant-clock { font-size: clamp(7rem, 17vw, 13.5rem); position: relative; z-index: 2; }
-    .ss-mode-desert .ss-giant-clock {
-      font-family: 'Changa', sans-serif; font-size: clamp(7rem, 16vw, 13rem);
-      background: linear-gradient(180deg, rgba(255,251,235,0.95) 0%, rgba(253,230,138,0.82) 55%, rgba(217,119,6,0.45) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
+    .ss-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-block: 16px; }
+    .ss-clock-wrap { display: flex; flex-direction: column; }
+    .ss-giant-clock { font-size: clamp(4.8rem, 12vw, 9.2rem); font-weight: 900; line-height: 0.92; color: #ffffff; text-shadow: 0 8px 36px rgba(0,0,0,0.85); }
+    .ss-date-txt { font-size: 1.15rem; font-weight: 800; color: rgba(255,255,255,0.92); margin-top: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+
+    .ss-quran-pill { flex: 1; min-width: 280px; max-width: 660px; background: rgba(10, 14, 24, 0.74); border: 1px solid rgba(255,255,255,0.22); border-radius: 22px; padding: 20px 26px; }
+    .ss-quran-ayah { font-family: 'Amiri', Georgia, serif; font-size: clamp(1.4rem, 2.6vw, 2.15rem); line-height: 1.85; color: #fff; margin-top: 6px; }
+
     .ss-depth-mountain { display: none; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(980px, 100vw); z-index: 3; pointer-events: none; }
+
+    /* 1. الصحراوي (Clock Top-Right, Warm Sand Quran Bottom-Left) */
+    .ss-mode-desert .ss-stage { flex-direction: column; justify-content: space-between; align-items: stretch; }
+    .ss-mode-desert .ss-clock-wrap { align-self: flex-start; text-align: start; }
+    .ss-mode-desert .ss-giant-clock { font-family: 'Changa', sans-serif; font-size: clamp(6rem, 14vw, 11rem); background: linear-gradient(180deg, #fffbeb 0%, #fde68a 55%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .ss-mode-desert .ss-quran-pill { align-self: flex-end; background: rgba(45, 24, 8, 0.78); border-color: rgba(251, 191, 36, 0.45); }
+
+    /* 2. وراء الجبل (Clock Center Behind Mountain, Quran Top Center) */
+    .ss-mode-mountain .ss-stage { flex-direction: column-reverse; justify-content: center; align-items: center; text-align: center; }
+    .ss-mode-mountain .ss-giant-clock { font-size: clamp(7rem, 17vw, 13.5rem); position: relative; z-index: 2; }
+    .ss-mode-mountain .ss-quran-pill { max-width: 780px; padding: 14px 24px; margin-bottom: -10px; }
     .ss-mode-mountain .ss-depth-mountain { display: block; }
-    .ss-mode-mountain .ss-bottom-bar, .ss-mode-desert .ss-bottom-bar { z-index: 4; }
 
-    .ss-mode-quran .ss-center { justify-content: center; text-align: center; }
-    .ss-mode-quran .ss-giant-clock { display: none; }
-    .ss-mode-quran .ss-quran-pill { max-width: 920px; padding: 34px 40px; background: rgba(6, 10, 20, 0.84); }
-    .ss-mode-quran .ss-quran-ayah { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+    /* 3. أعماق المحيط (Quran Left, Cyan Clock Bottom-Right) */
+    .ss-mode-ocean .ss-stage { flex-direction: row-reverse; align-items: flex-end; }
+    .ss-mode-ocean .ss-giant-clock { color: #7dd3fc; font-size: clamp(5rem, 11vw, 8.8rem); }
+    .ss-mode-ocean .ss-quran-pill { background: rgba(7, 24, 46, 0.78); border-color: rgba(56, 189, 248, 0.4); }
 
-    .ss-mode-cinema .ss-center { justify-content: center; text-align: center; }
-    .ss-mode-cinema .ss-quran-pill, .ss-mode-cinema .ss-bottom-bar { display: none; }
-    .ss-mode-cinema .ss-giant-clock { font-size: clamp(6rem, 15vw, 11.5rem); }
+    /* 4. الشفق القطبي (Top Center Neon Clock, Bottom Horizontal Quran) */
+    .ss-mode-aurora .ss-stage { flex-direction: column; align-items: center; text-align: center; justify-content: space-around; }
+    .ss-mode-aurora .ss-giant-clock { color: transparent; -webkit-text-stroke: 3px #6ee7b7; filter: drop-shadow(0 0 22px rgba(16, 185, 129, 0.55)); }
+    .ss-mode-aurora .ss-quran-pill { max-width: 880px; background: rgba(6, 26, 22, 0.76); border-color: rgba(52, 211, 153, 0.4); }
 
-    .ss-mode-gallery .ss-center { display: none; }
-    .ss-mode-gallery .ss-bottom-bar { background: rgba(8, 12, 22, 0.68); padding: 16px 24px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.18); }
+    /* 5. سماء النجوم (Vertical Stacked Clock Right, Golden Quran Left) */
+    .ss-mode-cosmos .ss-stage { align-items: center; }
+    .ss-mode-cosmos .ss-giant-clock { font-size: clamp(5.5rem, 12vw, 9.5rem); line-height: 0.85; color: #e0e7ff; }
+    .ss-mode-cosmos .ss-quran-pill { background: rgba(15, 17, 38, 0.8); border-color: rgba(165, 180, 252, 0.35); }
 
-    .ss-dash-grid { display: none; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; width: 100%; }
-    .ss-mode-dashboard .ss-center { display: none; }
+    /* 6. القصر الملكي (Centered Gold Amiri Clock + Quran Below) */
+    .ss-mode-royal .ss-stage { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+    .ss-mode-royal .ss-giant-clock { font-family: 'Amiri', serif; background: linear-gradient(180deg, #fffbeb, #fde68a 50%, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .ss-mode-royal .ss-quran-pill { max-width: 820px; border: 1px solid rgba(251, 191, 36, 0.55); background: rgba(18, 10, 4, 0.82); }
+
+    /* 7. معرض الطبيعة */
+    .ss-mode-gallery .ss-stage { align-items: flex-end; }
+    .ss-mode-gallery .ss-giant-clock { font-size: clamp(3.6rem, 8vw, 6.2rem); }
+    .ss-mode-gallery .ss-quran-pill { max-width: 520px; padding: 14px 20px; }
+
+    /* 8. لوحة البيت الذكية */
+    .ss-dash-grid { display: none; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; width: 100%; margin: auto 0; }
+    .ss-mode-dashboard .ss-stage { display: none; }
     .ss-mode-dashboard .ss-dash-grid { display: grid; }
-    .ss-dash-card { background: rgba(10, 15, 28, 0.78); border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 18px; }
+    .ss-dash-card { background: rgba(10, 15, 28, 0.8); border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 18px; }
+
+    .ss-bottom-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.22); z-index: 4; }
+    .ss-stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.72); font-weight: 700; }
+    .ss-stat-val { font-size: 1rem; font-weight: 900; margin-top: 2px; }
 
     .adhan-banner { position: fixed; top: 22px; left: 50%; transform: translateX(-50%); z-index: 490; background: #06281e; border: 2px solid #facc15; color: #fff; padding: 16px 28px; border-radius: 20px; display: none; align-items: center; gap: 16px; }
     .adhan-banner.show { display: flex; }
     .tv-toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 500; background: rgba(10,14,26,0.95); color: #fff; border: 2px solid var(--accent); padding: 10px 24px; border-radius: 999px; font-weight: 800; display: none; }
     .tv-toast.show { display: block; }
 
-    @media (max-width: 820px) {
-      .settings-hub { grid-template-columns: 1fr; }
-      .settings-sidebar { flex-direction: row; overflow-x: auto; border-inline-end: none; border-bottom: 1px solid var(--border); }
+    @media (max-width: 720px) {
       .ss-bottom-bar { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body data-theme="glass" data-color="snow">
 
-  <!-- Luxury Sequenced Cinematic Welcome Splash -->
+  <!-- Netflix-Style "M" Ribbon Intro Splash -->
   <div class="splash-screen" id="splashScreen">
-    <div class="splash-ambient-ring"></div>
-    <div class="splash-step" id="splashStep1"><div class="splash-step-1-text">مرحباً بك...</div></div>
-    <div class="splash-step" id="splashStep2"><div class="splash-step-2-text">عالمك الترفيهي بأسلوب جديد</div></div>
-    <div class="splash-step" id="splashStep3">
-      <div class="splash-brand-en">MUNTADHAR TV</div>
-      <div class="splash-brand-ar">تلفاز منتظر</div>
-    </div>
-    <div class="splash-loader-wrap">
-      <div class="splash-track"><div class="splash-bar" id="splashBar"></div></div>
-      <div class="splash-status" id="splashStatus">جاري تجهيز الشاشة...</div>
+    <div class="nf-stage">
+      <svg class="nf-m-logo" viewBox="0 0 200 160" fill="none">
+        <defs>
+          <linearGradient id="mRedLeft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+          <linearGradient id="mRedMain" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff1e2d"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
+        </defs>
+        <!-- Left vertical ribbon -->
+        <rect x="20" y="15" width="32" height="130" rx="4" fill="url(#mRedLeft)"/>
+        <!-- Right vertical ribbon -->
+        <rect x="148" y="15" width="32" height="130" rx="4" fill="url(#mRedLeft)"/>
+        <!-- Left-to-center diagonal -->
+        <polygon points="20,15 52,15 106,96 86,120" fill="url(#mRedMain)"/>
+        <!-- Right-to-center diagonal -->
+        <polygon points="148,15 180,15 114,120 94,96" fill="url(#mRedMain)"/>
+      </svg>
+      <div class="nf-brand-reveal">
+        <div class="nf-title-en">MUNTADHAR TV</div>
+        <div class="nf-title-ar">تلفاز منتظر</div>
+        <div class="nf-spectrum"></div>
+      </div>
     </div>
   </div>
 
@@ -411,10 +391,7 @@
         <div class="top-clock" id="cornerClock">--:--</div>
         <div class="top-date" id="cornerDate">...</div>
       </div>
-      <div class="top-right-pills">
-        <button class="glass-btn ayham-pill tv-focus" id="btnAyhamMic" tabindex="0">🎙️ أيهم</button>
-        <button class="glass-btn tv-focus" id="btnOpenSettings" tabindex="0">⚙️ الإعدادات</button>
-      </div>
+      <button class="settings-trigger tv-focus" id="btnOpenSettings" tabindex="0">⚙️ الإعدادات</button>
     </header>
 
     <!-- 8-Style Center Clock Stage -->
@@ -423,12 +400,10 @@
         <div class="hero-meta" id="heroMeta">...</div>
         <div class="hero-time" id="heroTime">--:--</div>
       </div>
-      <!-- Layered Mountain Peak Foreground for "وراء الجبل" -->
       <svg class="depth-fg-svg depth-fg-mountain" viewBox="0 0 800 180" fill="none">
         <path d="M0 180 L130 95 L230 130 L400 22 L545 125 L670 82 L800 180 Z" fill="rgba(7, 11, 22, 0.94)"/>
         <path d="M400 22 L442 62 L416 74 L394 52 L370 72 Z" fill="rgba(148, 163, 184, 0.28)"/>
       </svg>
-      <!-- Layered Desert Dunes Foreground for "الساعة الصحراوية" -->
       <svg class="depth-fg-svg depth-fg-desert" viewBox="0 0 800 140" fill="none">
         <path d="M0 140 Q180 55 390 105 T800 75 L800 140 Z" fill="rgba(69, 36, 12, 0.88)"/>
         <path d="M0 140 Q260 85 520 115 T800 105 L800 140 Z" fill="rgba(38, 18, 5, 0.94)"/>
@@ -451,34 +426,35 @@
     </section>
   </main>
 
-  <!-- Professional Organized Settings Hub -->
+  <!-- Brand-New Modern Top-Pill Bento Settings -->
   <section class="settings-hub" id="settingsScreen">
-    <aside class="settings-sidebar" id="settingsSidebar">
-      <div class="sidebar-brand">
-        <div class="sidebar-brand-title">MUNTADHAR TV</div>
-        <div class="sidebar-brand-sub">تلفاز منتظر · الإصدار الأسطوري</div>
-      </div>
-      <button class="nav-tab tv-focus active" data-tab="tabMonitor" tabindex="0">⚡ عمل التلفاز الآن</button>
-      <button class="nav-tab tv-focus" data-tab="tabAyham" tabindex="0">🎙️ المساعد الصوتي أيهم</button>
-      <button class="nav-tab tv-focus" data-tab="tabAppearance" tabindex="0">🎨 المظهر والساعة</button>
-      <button class="nav-tab tv-focus" data-tab="tabScreensaver" tabindex="0">🌙 شاشة الاستراحة</button>
-      <button class="nav-tab tv-focus" data-tab="tabQuran" tabindex="0">📖 القرآن الكريم</button>
-      <button class="nav-tab tv-focus" data-tab="tabAllApps" tabindex="0">📱 كل التطبيقات</button>
-      <button class="nav-tab tv-focus" data-tab="tabBgKiller" tabindex="0">🛑 إيقاف الخلفية</button>
-      <button class="nav-tab tv-focus" data-tab="tabPrayer" tabindex="0">🕌 صلاة الكوت والأذان</button>
-      <button class="nav-tab tv-focus" data-tab="tabFamily" tabindex="0">🎲 لمة العائلة</button>
-      <button class="nav-tab tv-focus" data-tab="tabSystem" tabindex="0">🔐 الصلاحيات والنظام</button>
-    </aside>
-
-    <div class="settings-main" id="settingsMain">
-      <div class="main-header">
-        <div class="main-title" id="settingsTabTitle">⚡ عمل التلفاز الآن</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn-action btn-primary tv-focus" id="btnQuickScreensaver" tabindex="0">🌙 تشغيل الاستراحة</button>
-          <button class="btn-action tv-focus" id="btnCloseSettings" tabindex="0">✕ إغلاق</button>
+    <div class="settings-topbar">
+      <div class="settings-brand">
+        <div class="settings-logo-badge">M</div>
+        <div>
+          <div style="font-weight:900;font-size:1.1rem;letter-spacing:1px;">MUNTADHAR TV</div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);">تلفاز منتظر · لوحة التحكم</div>
         </div>
       </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-action btn-primary tv-focus" id="btnQuickScreensaver" tabindex="0">🌙 تشغيل الاستراحة</button>
+        <button class="btn-action tv-focus" id="btnCloseSettings" tabindex="0">✕ إغلاق</button>
+      </div>
+    </div>
 
+    <nav class="settings-nav-pills" id="settingsNavPills">
+      <button class="nav-pill tv-focus active" data-tab="tabMonitor" tabindex="0">⚡ عمل التلفاز الآن</button>
+      <button class="nav-pill tv-focus" data-tab="tabAppearance" tabindex="0">🎨 الساعة والمظهر</button>
+      <button class="nav-pill tv-focus" data-tab="tabScreensaver" tabindex="0">🌙 شاشات الاستراحة</button>
+      <button class="nav-pill tv-focus" data-tab="tabQuran" tabindex="0">📖 القرآن الكريم</button>
+      <button class="nav-pill tv-focus" data-tab="tabAllApps" tabindex="0">📱 كل التطبيقات</button>
+      <button class="nav-pill tv-focus" data-tab="tabBgKiller" tabindex="0">🛑 إيقاف التطبيقات</button>
+      <button class="nav-pill tv-focus" data-tab="tabPrayer" tabindex="0">🕌 صلاة الكوت</button>
+      <button class="nav-pill tv-focus" data-tab="tabFamily" tabindex="0">🎲 لمة العائلة</button>
+      <button class="nav-pill tv-focus" data-tab="tabSystem" tabindex="0">🔐 الصلاحيات والنظام</button>
+    </nav>
+
+    <div class="settings-body">
       <!-- TAB 1: عمل التلفاز الآن -->
       <div class="tab-pane" id="tabMonitor">
         <div class="monitor-cards">
@@ -499,53 +475,19 @@
           </div>
         </div>
         <div class="box" style="margin-top:14px;">
-          <div class="box-title">تسريع فوري للشاشة</div>
+          <div class="box-title">🧹 تنظيف الكاش والرامات الفعّال</div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-            <span style="color:var(--text-secondary);font-size:0.9rem;">إغلاق العمليات الخلفية غير الضرورية وتحرير الرام فوراً</span>
-            <button class="btn-action btn-primary tv-focus" id="btnQuickBoostRam" tabindex="0">🚀 تنظيف الرامات الآن</button>
+            <span style="color:var(--text-secondary);font-size:0.9rem;">يحذف ملفات الكاش المؤقتة + يوقف العمليات الخلفية لتحرير الذاكرة فوراً (يتحدث العداد كل 1.5 ثانية).</span>
+            <button class="btn-action btn-primary tv-focus" id="btnCleanCacheAndRam" tabindex="0">🚀 تنظيف الكاش والرام الآن</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: المساعد الصوتي أيهم -->
-      <div class="tab-pane" id="tabAyham" style="display:none;">
-        <div class="panel-grid">
-          <div class="box">
-            <div class="box-title">🎙️ إعدادات المساعد الصوتي «أيهم»</div>
-            <div style="font-size:0.86rem;color:var(--text-secondary);">نادِ باسم <b>«أيهم»</b> أو اضغط زر المايك في الشاشة، وسيتحدث معك وينفذ أوامرك فوراً!</div>
-            <div class="box-title" style="margin-top:6px;">الاستماع الدائم لكلمة «أيهم»</div>
-            <div class="chip-group" id="ayhamWakeChips">
-              <button class="chip tv-focus" data-awake="on" tabindex="0">🟢 مفعّل (نادِ أيهم بأي وقت)</button>
-              <button class="chip tv-focus" data-awake="off" tabindex="0">⚪ عند الضغط فقط</button>
-            </div>
-            <div class="box-title">الرد الصوتي (يتحدث معك)</div>
-            <div class="chip-group" id="ayhamVoiceChips">
-              <button class="chip tv-focus" data-avoice="on" tabindex="0">🔊 صوت أيهم مفعّل</button>
-              <button class="chip tv-focus" data-avoice="off" tabindex="0">💬 نص على الشاشة فقط</button>
-            </div>
-            <button class="btn-action btn-primary tv-focus" id="btnTestAyham" tabindex="0">🎙️ تحدث مع أيهم الآن</button>
-          </div>
-
-          <div class="box">
-            <div class="box-title">💡 أمثلة للأوامر التي ينفذها أيهم</div>
-            <div style="display:flex;flex-direction:column;gap:7px;font-size:0.88rem;color:var(--text-secondary);">
-              <div>• «<b>أيهم افتح يوتيوب</b>» أو «<b>ادخل على نتفلكس / شاهد</b>»</div>
-              <div>• «<b>أيهم بعد دقيقة سوي شاشة استراحة</b>» (أو بعد 5 دقائق)</div>
-              <div>• «<b>أيهم شلون الجو؟</b>» أو «<b>كم الساعة؟</b>»</div>
-              <div>• «<b>أيهم متى أذان المغرب؟</b>» أو «<b>الصلاة القادمة</b>»</div>
-              <div>• «<b>أيهم نظف الرام</b>» أو «<b>شلون أداء التلفاز؟</b>»</div>
-              <div>• «<b>أيهم شغل القرآن</b>» أو «<b>خلي ساعة وراء الجبل</b>»</div>
-              <div>• «<b>أيهم غير الخلفية</b>» أو «<b>افتح الإعدادات</b>»</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: المظهر والساعة والخلفيات -->
+      <!-- TAB 2: الساعة والمظهر -->
       <div class="tab-pane" id="tabAppearance" style="display:none;">
-        <div class="panel-grid">
+        <div class="bento-grid">
           <div class="box">
-            <div class="box-title">1. تصاميم الساعة (8 أشكال مختلفة كلياً)</div>
+            <div class="box-title">1. تصاميم الساعة (8 أشكال)</div>
             <div class="chip-group" id="clockStyleChips">
               <button class="chip tv-focus" data-cstyle="mountain" tabindex="0">🏔️ وراء الجبل</button>
               <button class="chip tv-focus" data-cstyle="desert" tabindex="0">🏜️ الساعة الصحراوية</button>
@@ -553,32 +495,31 @@
               <button class="chip tv-focus" data-cstyle="flip" tabindex="0">🗂️ ساعة القلاب</button>
               <button class="chip tv-focus" data-cstyle="vertical" tabindex="0">📏 العمودية الفخمة</button>
               <button class="chip tv-focus" data-cstyle="glass" tabindex="0">🪟 البطاقة الزجاجية</button>
-              <button class="chip tv-focus" data-cstyle="classic" tabindex="0">🎬 الكلاسيكي السينمائي</button>
+              <button class="chip tv-focus" data-cstyle="classic" tabindex="0">🎬 الكلاسيكي</button>
               <button class="chip tv-focus" data-cstyle="corner" tabindex="0">📌 الجانبي الهادئ</button>
             </div>
-            <div class="box-title">2. ألوان الساعة والواجهة المتناسقة</div>
+            <div class="box-title">2. ألوان الساعة والواجهة</div>
             <div class="chip-group" id="colorChips">
               <button class="chip tv-focus" data-color="snow" tabindex="0">⚪ أبيض ناصع</button>
               <button class="chip tv-focus" data-color="gold" tabindex="0">🟡 ذهبي ملكي</button>
-              <button class="chip tv-focus" data-color="sky" tabindex="0">🔵 سماوي متدرج</button>
+              <button class="chip tv-focus" data-color="sky" tabindex="0">🔵 سماوي</button>
               <button class="chip tv-focus" data-color="emerald" tabindex="0">🟢 زمردي</button>
-              <button class="chip tv-focus" data-color="violet" tabindex="0">🟣 بنفسجي غسقي</button>
+              <button class="chip tv-focus" data-color="violet" tabindex="0">🟣 بنفسجي</button>
               <button class="chip tv-focus" data-color="coral" tabindex="0">🔴 مرجاني</button>
-              <button class="chip tv-focus" data-color="silver" tabindex="0">⚙️ فضي كرستالي</button>
+              <button class="chip tv-focus" data-color="silver" tabindex="0">⚙️ فضي</button>
             </div>
           </div>
 
           <div class="box">
-            <div class="box-title">3. نوع الخط العربي</div>
+            <div class="box-title">3. الخط والثيم وأصوات الريموت</div>
             <div class="chip-group" id="fontChips">
-              <button class="chip tv-focus" data-font="cairo" tabindex="0">Cairo عريض</button>
-              <button class="chip tv-focus" data-font="tajawal" tabindex="0">Tajawal أنيق</button>
-              <button class="chip tv-focus" data-font="changa" tabindex="0">Changa هندسي</button>
-              <button class="chip tv-focus" data-font="amiri" tabindex="0">Amiri كلاسيكي</button>
-              <button class="chip tv-focus" data-font="readex" tabindex="0">Readex عصري</button>
-              <button class="chip tv-focus" data-font="ibm" tabindex="0">IBM احترافي</button>
+              <button class="chip tv-focus" data-font="cairo" tabindex="0">Cairo</button>
+              <button class="chip tv-focus" data-font="tajawal" tabindex="0">Tajawal</button>
+              <button class="chip tv-focus" data-font="changa" tabindex="0">Changa</button>
+              <button class="chip tv-focus" data-font="amiri" tabindex="0">Amiri</button>
+              <button class="chip tv-focus" data-font="readex" tabindex="0">Readex</button>
+              <button class="chip tv-focus" data-font="ibm" tabindex="0">IBM</button>
             </div>
-            <div class="box-title">4. ثيم القوائم</div>
             <div class="chip-group" id="themeChips">
               <button class="chip tv-focus" data-theme="glass" tabindex="0">سينمائي</button>
               <button class="chip tv-focus" data-theme="oled" tabindex="0">OLED أسود</button>
@@ -586,41 +527,40 @@
               <button class="chip tv-focus" data-theme="heritage" tabindex="0">زمردي</button>
               <button class="chip tv-focus" data-theme="royal" tabindex="0">ملكي</button>
             </div>
-            <div class="box-title">5. أصوات الريموت والتنقل</div>
             <div class="chip-group" id="soundChips">
-              <button class="chip tv-focus" data-sound="soft" tabindex="0">🎵 نغمة ناعمة</button>
-              <button class="chip tv-focus" data-sound="crystal" tabindex="0">💎 نقرة زجاجية</button>
-              <button class="chip tv-focus" data-sound="futuristic" tabindex="0">🚀 نبضة مستقبلية</button>
-              <button class="chip tv-focus" data-sound="wood" tabindex="0">🪵 خشبي دافئ</button>
+              <button class="chip tv-focus" data-sound="soft" tabindex="0">🎵 ناعمة</button>
+              <button class="chip tv-focus" data-sound="crystal" tabindex="0">💎 زجاجية</button>
+              <button class="chip tv-focus" data-sound="futuristic" tabindex="0">🚀 مستقبلية</button>
+              <button class="chip tv-focus" data-sound="wood" tabindex="0">🪵 خشبي</button>
               <button class="chip tv-focus" data-sound="mute" tabindex="0">🔇 صامت</button>
             </div>
           </div>
         </div>
-
         <div class="box" style="margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div class="box-title">6. الخلفيات عالية الدقة (15 خلفية مدمجة + مخصصة)</div>
-            <label class="chip tv-focus" tabindex="0" style="cursor:pointer;">📁 إضافة خلفية من جهازك<input type="file" id="wpUploadInput" accept="image/*" style="display:none;" /></label>
+            <div class="box-title">4. الخلفيات عالية الدقة (15 خلفية مدمجة)</div>
+            <label class="chip tv-focus" tabindex="0" style="cursor:pointer;">📁 إضافة خلفية<input type="file" id="wpUploadInput" accept="image/*" style="display:none;" /></label>
           </div>
           <div class="wp-grid" id="wpGrid"></div>
         </div>
       </div>
 
-      <!-- TAB 4: شاشة الاستراحة -->
+      <!-- TAB 3: شاشات الاستراحة (8 عوالم مختلفة) -->
       <div class="tab-pane" id="tabScreensaver" style="display:none;">
-        <div class="panel-grid">
+        <div class="bento-grid">
           <div class="box">
-            <div class="box-title">1. شكل شاشة الاستراحة (7 أشكال)</div>
+            <div class="box-title">1. اختر عالم شاشة الاستراحة (كل تصميم بمكان ساعة وقرآن وخلفية خاصة)</div>
             <div class="chip-group" id="ssStyleChips">
+              <button class="chip tv-focus" data-ss="desert" tabindex="0">🏜️ الصحراوي</button>
               <button class="chip tv-focus" data-ss="mountain" tabindex="0">🏔️ وراء الجبل</button>
-              <button class="chip tv-focus" data-ss="desert" tabindex="0">🏜️ الساعة الصحراوية</button>
-              <button class="chip tv-focus" data-ss="luxury" tabindex="0">✨ الفاخر الكامل</button>
-              <button class="chip tv-focus" data-ss="quran" tabindex="0">📖 القرآن المركز</button>
-              <button class="chip tv-focus" data-ss="cinema" tabindex="0">🕒 الساعة السينمائية</button>
-              <button class="chip tv-focus" data-ss="gallery" tabindex="0">🏞️ معرض الطبيعة المتجدد</button>
+              <button class="chip tv-focus" data-ss="ocean" tabindex="0">🌊 أعماق المحيط</button>
+              <button class="chip tv-focus" data-ss="aurora" tabindex="0">🌌 الشفق القطبي</button>
+              <button class="chip tv-focus" data-ss="cosmos" tabindex="0">✨ سماء النجوم</button>
+              <button class="chip tv-focus" data-ss="royal" tabindex="0">👑 القصر الملكي</button>
+              <button class="chip tv-focus" data-ss="gallery" tabindex="0">🖼️ معرض الطبيعة</button>
               <button class="chip tv-focus" data-ss="dashboard" tabindex="0">🏠 لوحة البيت الذكية</button>
             </div>
-            <div class="box-title">2. وقت التشغيل التلقائي للاستراحة</div>
+            <div class="box-title">2. التشغيل التلقائي</div>
             <div class="chip-group" id="idleChips">
               <button class="chip tv-focus" data-idle="30" tabindex="0">30 ثانية</button>
               <button class="chip tv-focus" data-idle="60" tabindex="0">دقيقة</button>
@@ -631,7 +571,7 @@
           </div>
 
           <div class="box">
-            <div class="box-title">3. ملاحظات العائلة (تظهر في شاشة الاستراحة)</div>
+            <div class="box-title">3. ملاحظات العائلة في شاشة الاستراحة</div>
             <div style="display:flex;gap:8px;">
               <input class="chip" id="noteInput" style="flex:1;text-align:start;background:rgba(0,0,0,0.4);" placeholder="اكتب ملاحظة تظهر على الشاشة..." />
               <button class="btn-action btn-primary tv-focus" id="btnSaveNote" tabindex="0">حفظ</button>
@@ -641,16 +581,16 @@
         </div>
       </div>
 
-      <!-- TAB 5: القرآن الكريم -->
+      <!-- TAB 4: القرآن الكريم -->
       <div class="tab-pane" id="tabQuran" style="display:none;">
         <div class="box" style="margin-bottom:14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div>
-              <div class="box-title">📖 تلاوة القرآن الكريم في شاشة الاستراحة (تحميل حسب اختيارك فقط)</div>
-              <div style="font-size:0.84rem;color:var(--text-secondary);">لا يتم تحميل أي سورة تلقائياً — اختر السورة التي تريدها وحمّلها عند الحاجة.</div>
+              <div class="box-title">📖 تلاوة القرآن الكريم في شاشة الاستراحة (تحميل اختياري فقط)</div>
+              <div style="font-size:0.84rem;color:var(--text-secondary);">اختر وحمّل أي سورة تريدها (114 سورة متاحة).</div>
             </div>
             <div class="chip-group" id="quranEnableChips">
-              <button class="chip tv-focus" data-qenable="on" tabindex="0">🔊 تفعيل الصوت والآيات</button>
+              <button class="chip tv-focus" data-qenable="on" tabindex="0">🔊 تفعيل التلاوة</button>
               <button class="chip tv-focus" data-qenable="off" tabindex="0">🔇 إيقاف</button>
             </div>
           </div>
@@ -659,27 +599,29 @@
         <div class="surah-grid" id="surahGrid"></div>
       </div>
 
-      <!-- TAB 6: كل التطبيقات -->
+      <!-- TAB 5: كل التطبيقات -->
       <div class="tab-pane" id="tabAllApps" style="display:none;">
-        <div style="margin-bottom:10px;color:var(--text-secondary);font-size:0.9rem;">اضغط على ⭐ لتثبيت التطبيق في الرئيسية، أو اضغط لفتحه:</div>
         <div class="all-apps-grid" id="allAppsGrid"></div>
       </div>
 
-      <!-- TAB 7: إيقاف الخلفية -->
+      <!-- TAB 6: إيقاف التطبيقات الفعّال -->
       <div class="tab-pane" id="tabBgKiller" style="display:none;">
         <div class="box" style="margin-bottom:12px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-            <div class="box-title">حدد التطبيقات التي تستهلك الرام في الخلفية:</div>
+            <div>
+              <div class="box-title">🛑 إيقاف التطبيقات في الخلفية (مدعوم بإمكانية الوصول)</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);">زر «إيقاف إجباري» يستخدم خدمة إمكانية الوصول لإغلاق التطبيق نهائياً من النظام تلقائياً!</div>
+            </div>
             <div style="display:flex;gap:8px;">
               <button class="chip tv-focus" id="btnSelectAllBg" tabindex="0">تحديد الكل</button>
-              <button class="btn-action btn-primary tv-focus" id="btnKillSelected" tabindex="0">🛑 إيقاف المحدد الآن</button>
+              <button class="btn-action btn-primary tv-focus" id="btnKillSelected" tabindex="0">⚡ إيقاف المحدد</button>
             </div>
           </div>
         </div>
-        <div id="bgAppsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;"></div>
+        <div id="bgAppsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px;"></div>
       </div>
 
-      <!-- TAB 8: صلاة الكوت -->
+      <!-- TAB 7: صلاة الكوت -->
       <div class="tab-pane" id="tabPrayer" style="display:none;">
         <div class="prayer-grid-5" id="prayerGrid5"></div>
         <div class="box" style="margin-top:14px;">
@@ -694,7 +636,7 @@
         </div>
       </div>
 
-      <!-- TAB 9: لمة العائلة -->
+      <!-- TAB 8: لمة العائلة -->
       <div class="tab-pane" id="tabFamily" style="display:none;">
         <div class="chip-group" id="gamesTabs" style="margin-bottom:12px;">
           <button class="chip tv-focus active" data-game="salfa" tabindex="0">🕵️ برا السالفة</button>
@@ -705,11 +647,11 @@
         <div class="game-stage" id="gameStage"></div>
       </div>
 
-      <!-- TAB 10: الصلاحيات والنظام -->
+      <!-- TAB 9: الصلاحيات والنظام -->
       <div class="tab-pane" id="tabSystem" style="display:none;">
         <div class="box" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div class="box-title">🔐 صلاحيات النظام الكاملة (بما فيها المايك للمساعد أيهم)</div>
+            <div class="box-title">🔐 صلاحيات النظام</div>
             <button class="chip tv-focus" id="btnRefreshPerms" tabindex="0">🔄 تحديث الحالة</button>
           </div>
           <div id="settingsPermsList" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -717,7 +659,7 @@
         <div class="box">
           <div class="box-title">🚪 وضع النظام والخروج</div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-            <span style="color:var(--text-secondary);font-size:0.88rem;">زر الرجوع محجوب داخل التطبيق ليبقى مستقراً، وعند إعادة تشغيل التلفاز يعود لـ Google TV بدون تعارض.</span>
+            <span style="color:var(--text-secondary);font-size:0.88rem;">زر الرجوع محجوب داخل التطبيق، وعند إعادة تشغيل التلفاز يعود لـ Google TV بدون تعارض.</span>
             <button class="btn-action btn-danger tv-focus" id="btnExitToGoogleTV" tabindex="0">📺 الخروج إلى Google TV</button>
           </div>
         </div>
@@ -725,22 +667,11 @@
     </div>
   </section>
 
-  <!-- Ayham Voice Assistant Overlay -->
-  <div class="ayham-overlay" id="ayhamOverlay">
-    <div class="ayham-orb">🎙️</div>
-    <div class="ayham-title" id="ayhamStateLabel">أيهم يستمع لك...</div>
-    <div class="ayham-transcript" id="ayhamTranscript">تفضل، اطلب ما تريد...</div>
-    <div class="ayham-reply" id="ayhamReply"></div>
-    <button class="btn-action tv-focus" id="btnCloseAyham" tabindex="0">✕ إغلاق</button>
-  </div>
-
   <!-- First-Launch Permissions Wizard -->
   <div class="wizard-modal" id="permWizard">
     <div class="wizard-box">
-      <div>
-        <div style="font-size:1.3rem;font-weight:900;color:var(--accent);">🔐 تفعيل صلاحيات تلفاز منتظر (MUNTADHAR TV)</div>
-        <div style="font-size:0.86rem;color:var(--text-secondary);margin-top:4px;">لتشغيل المساعد الصوتي «أيهم» وإيقاف التطبيقات الثقيلة في الخلفية بدون قيود:</div>
-      </div>
+      <div style="font-size:1.3rem;font-weight:900;color:var(--accent);">🔐 تفعيل صلاحيات تلفاز منتظر (MUNTADHAR TV)</div>
+      <div style="font-size:0.86rem;color:var(--text-secondary);">للحصول على أقصى سرعة وإغلاق التطبيقات الثقيلة في الخلفية بدون قيود:</div>
       <div id="wizardPermsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
         <button class="btn-action tv-focus" id="btnWizardRefresh" tabindex="0">🔄 تحديث الحالة</button>
@@ -749,20 +680,20 @@
     </div>
   </div>
 
-  <!-- 7-Mode Screensaver -->
-  <section class="screensaver-screen ss-mode-mountain" id="screensaverScreen" tabindex="0">
+  <!-- 8-World Dynamic Screensaver -->
+  <section class="screensaver-screen ss-mode-desert" id="screensaverScreen" tabindex="0">
     <div class="ss-bg" id="ssBgLayer"></div>
     <div class="ss-vignette"></div>
 
     <div class="ss-top ss-layer">
-      <div style="font-weight:800;font-size:0.95rem;color:var(--accent-2);">MUNTADHAR TV · الكوت، واسط</div>
-      <div style="font-weight:700;font-size:0.9rem;color:rgba(255,255,255,0.75);">اضغط أي زر للعودة</div>
+      <div class="ss-theme-badge" id="ssThemeBadge">🏜️ الصحراوي</div>
+      <div style="font-weight:700;font-size:0.88rem;color:rgba(255,255,255,0.75);">اضغط أي زر للعودة</div>
     </div>
 
-    <div class="ss-center ss-layer">
-      <div>
+    <div class="ss-stage ss-layer">
+      <div class="ss-clock-wrap">
         <div class="ss-giant-clock" id="ssTime">--:--</div>
-        <div style="font-size:1.2rem;font-weight:800;color:rgba(255,255,255,0.92);margin-top:6px;" id="ssDate">...</div>
+        <div class="ss-date-txt" id="ssDate">...</div>
       </div>
       <div class="ss-quran-pill" id="ssQuranBox">
         <div style="font-size:0.88rem;font-weight:800;color:var(--accent);" id="ssSurahName">📖 اختر وحمّل سورة من الإعدادات</div>
@@ -770,7 +701,6 @@
       </div>
     </div>
 
-    <!-- Mountain Silhouette Overlay for Screensaver "وراء الجبل" -->
     <svg class="ss-depth-mountain" viewBox="0 0 800 180" fill="none">
       <path d="M0 180 L130 95 L230 130 L400 22 L545 125 L670 82 L800 180 Z" fill="rgba(5, 8, 18, 0.95)"/>
     </svg>
@@ -778,10 +708,10 @@
     <div class="ss-dash-grid ss-layer" id="ssDashGrid"></div>
 
     <div class="ss-bottom-bar ss-layer">
-      <div><div class="ss-stat-label">الطقس الآن</div><div class="ss-stat-val" id="ssWeather">☀️ 24°C · صافي</div></div>
-      <div><div class="ss-stat-label">الصلاة القادمة</div><div class="ss-stat-val" id="ssPrayer">🕌 العشاء 06:42</div></div>
+      <div><div class="ss-stat-label">الطقس الآن</div><div class="ss-stat-val" id="ssWeather">☀️ 24°C</div></div>
+      <div><div class="ss-stat-label">الصلاة القادمة</div><div class="ss-stat-val" id="ssPrayer">🕌 العشاء</div></div>
       <div><div class="ss-stat-label">التاريخ الهجري</div><div class="ss-stat-val" id="ssHijri">...</div></div>
-      <div><div class="ss-stat-label">ملاحظة العائلة</div><div class="ss-stat-val" id="ssNote">أهلاً بكم في تلفاز منتظر</div></div>
+      <div><div class="ss-stat-label">ملاحظة العائلة</div><div class="ss-stat-val" id="ssNote">تلفاز منتظر</div></div>
     </div>
   </section>
 
@@ -794,8 +724,8 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = 'muntadhar_tv_v5_state';
-  const WIZARD_KEY = 'muntadhar_perm_wizard_v5';
+  const STORAGE_KEY = 'muntadhar_tv_v6_state';
+  const WIZARD_KEY = 'muntadhar_perm_wizard_v6';
 
   const WALLPAPERS = [
     { id: 'wp10', name: 'قمة الجبل', url: 'wallpapers/wp10.jpg' },
@@ -815,13 +745,20 @@
     { id: 'wp15', name: 'شاطئ فيروزي', url: 'wallpapers/wp15.jpg' }
   ];
 
+  const SS_WORLDS = {
+    desert: { label: '🏜️ الصحراوي', wp: 'wallpapers/wp11.jpg' },
+    mountain: { label: '🏔️ وراء الجبل', wp: 'wallpapers/wp10.jpg' },
+    ocean: { label: '🌊 أعماق المحيط', wp: 'wallpapers/wp5.jpg' },
+    aurora: { label: '🌌 الشفق القطبي', wp: 'wallpapers/wp2.jpg' },
+    cosmos: { label: '✨ سماء النجوم', wp: 'wallpapers/wp12.jpg' },
+    royal: { label: '👑 القصر الملكي', wp: 'wallpapers/wp6.jpg' },
+    gallery: { label: '🖼️ معرض الطبيعة', wp: 'wallpapers/wp1.jpg' },
+    dashboard: { label: '🏠 لوحة البيت الذكية', wp: 'wallpapers/wp14.jpg' }
+  };
+
   const FONTS = {
-    cairo: "'Cairo', sans-serif",
-    tajawal: "'Tajawal', sans-serif",
-    changa: "'Changa', sans-serif",
-    amiri: "'Amiri', serif",
-    readex: "'Readex Pro', sans-serif",
-    ibm: "'IBM Plex Sans Arabic', sans-serif"
+    cairo: "'Cairo', sans-serif", tajawal: "'Tajawal', sans-serif", changa: "'Changa', sans-serif",
+    amiri: "'Amiri', serif", readex: "'Readex Pro', sans-serif", ibm: "'IBM Plex Sans Arabic', sans-serif"
   };
 
   const ALL_SURAHS = [
@@ -855,9 +792,9 @@
   ];
 
   const DEFAULT_STATE = {
-    theme: 'glass', color: 'snow', font: 'cairo', clockStyle: 'mountain', ssStyle: 'mountain',
+    theme: 'glass', color: 'snow', font: 'cairo', clockStyle: 'mountain', ssStyle: 'desert',
     bgMode: 'wp10', customWp: '', uiSound: 'soft', idleSec: 180, adhanAlert: 'on',
-    quranEnabled: 'on', selectedSurah: 0, ayhamWake: 'on', ayhamVoice: 'on',
+    quranEnabled: 'on', selectedSurah: 0,
     favorites: ['com.google.android.youtube.tv', 'com.netflix.ninja', 'net.mbc.shahid.tv'],
     killTargets: [], notes: ['تلفاز منتظر — أهلاً بالعائلة']
   };
@@ -884,7 +821,7 @@
   let weatherStr = '☀️ الكوت، واسط · 24°C';
   let downloadedSurahIds = new Set();
   let activeSurahData = null;
-  let quranIdx = 0, quranTimer = null, idleTimer = null, monitorTimer = null, galleryTimer = null, ssTimerHandle = null;
+  let quranIdx = 0, quranTimer = null, idleTimer = null, monitorTimer = null, galleryTimer = null;
   let galleryIdx = 0, activeSettingsTab = 'tabMonitor', lastAdhanKey = '', activeGame = 'salfa', audioCtx = null;
 
   function loadState() {
@@ -898,7 +835,6 @@
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
-  /* Focus preservation helper (FIXES focus jumping back to Settings sidebar!) */
   function preserveFocus(container, renderFn) {
     const activeEl = document.activeElement;
     const fkey = (activeEl && container.contains(activeEl)) ? activeEl.getAttribute('data-fkey') : null;
@@ -909,7 +845,7 @@
     }
   }
 
-  /* ==================== INDEXEDDB FOR QURAN ==================== */
+  /* ==================== INDEXEDDB ==================== */
   function openQuranDB() {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open('MuntadharQuranDB', 1);
@@ -937,7 +873,24 @@
     return new Promise(res => { const tx = db.transaction('surahs', 'readwrite'); tx.objectStore('surahs').delete(num); tx.oncomplete = res; });
   }
 
-  /* ==================== UI SOUNDS ==================== */
+  /* ==================== UI & NETFLIX INTRO SOUNDS ==================== */
+  function playIntroChord() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      [65.41, 98.0, 130.81].forEach((freq, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = i === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.12, now + 0.15);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 1.85);
+      });
+    } catch (e) {}
+  }
+
   function playUISound(type) {
     if (state.uiSound === 'mute') return;
     try {
@@ -992,7 +945,7 @@
   async function fetchKutData() {
     try {
       const w = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.5128&longitude=45.8183&current=temperature_2m,weather_code&timezone=Asia%2FBaghdad')).json();
-      if (w && w.current) {
+      if (w?.current) {
         const temp = Math.round(w.current.temperature_2m), c = w.current.weather_code;
         const icon = c === 0 ? '☀️' : c < 4 ? '⛅' : c >= 51 ? '🌧️' : '🌤️';
         weatherStr = `${icon} الكوت، واسط · ${temp}°C`;
@@ -1002,7 +955,7 @@
     } catch (e) {}
     try {
       const p = await (await fetch('https://api.aladhan.com/v1/timingsByCity?city=Kut&country=Iraq&method=4')).json();
-      if (p && p.data && p.data.timings) {
+      if (p?.data?.timings) {
         const t = p.data.timings;
         kutPrayers = [
           { name: 'الفجر', time24: t.Fajr.slice(0, 5) }, { name: 'الظهر', time24: t.Dhuhr.slice(0, 5) },
@@ -1042,7 +995,14 @@
       heroTimeEl.textContent = timeStr + suffix;
     }
 
-    document.getElementById('ssTime').textContent = (state.ssStyle === 'mountain' || state.ssStyle === 'desert') ? timeStr : (timeStr + suffix);
+    const ssTimeEl = document.getElementById('ssTime');
+    if (state.ssStyle === 'cosmos') {
+      ssTimeEl.innerHTML = `<div>${hStr}</div><div style="color:#a5b4fc;">${m}</div>`;
+    } else if (state.ssStyle === 'mountain' || state.ssStyle === 'desert') {
+      ssTimeEl.textContent = timeStr;
+    } else {
+      ssTimeEl.textContent = timeStr + suffix;
+    }
     document.getElementById('ssDate').textContent = greg;
     document.getElementById('ssHijri').textContent = hijri || greg;
 
@@ -1055,163 +1015,6 @@
       if (p.time24 === cur24 && lastAdhanKey !== `${cur24}_${p.name}`) { lastAdhanKey = `${cur24}_${p.name}`; playAdhanChime(p.name); }
     }
   }
-
-  /* ==================== AYHAM VOICE ASSISTANT ==================== */
-  function ayhamSpeak(replyText) {
-    document.getElementById('ayhamReply').textContent = replyText;
-    if (state.ayhamVoice === 'on' && window.AndroidTVBridge?.speakArabic) {
-      window.AndroidTVBridge.speakArabic(replyText);
-    }
-  }
-
-  function openAyhamOverlay(listenNow = true) {
-    document.getElementById('ayhamOverlay').classList.add('open');
-    document.getElementById('ayhamStateLabel').textContent = 'أيهم يستمع لك...';
-    document.getElementById('ayhamTranscript').textContent = 'تفضل، احجي...';
-    document.getElementById('ayhamReply').textContent = '';
-    if (listenNow && window.AndroidTVBridge?.startVoiceCommand) {
-      window.AndroidTVBridge.startVoiceCommand();
-    }
-  }
-  function closeAyhamOverlay() {
-    document.getElementById('ayhamOverlay').classList.remove('open');
-  }
-
-  function parseMinutesSeconds(txt) {
-    let sec = 0;
-    const mNum = txt.match(/(\d+)/);
-    const n = mNum ? Number(mNum[1]) : 1;
-    if (txt.includes('ثاني') || txt.includes('ثوان')) sec = n;
-    else if (txt.includes('دقيقتين')) sec = 120;
-    else if (txt.includes('دقيق') || txt.includes('دقائق')) sec = n * 60;
-    else if (txt.includes('نصف دقيقة')) sec = 30;
-    return sec;
-  }
-
-  function handleAyhamCommand(raw) {
-    const txt = (raw || '').trim();
-    if (!txt) return;
-    document.getElementById('ayhamTranscript').textContent = `«${txt}»`;
-    const clean = txt.replace(/^يا\s*/, '').replace(/^ايهم\s*/, '').replace(/^أيهم\s*/, '').trim();
-
-    if (!clean) {
-      openAyhamOverlay(true);
-      ayhamSpeak('هلا بيك، تفضل شتريد أسويلك؟');
-      return;
-    }
-
-    // 1. Open apps
-    if (clean.includes('افتح') || clean.includes('شغل') || clean.includes('ادخل') || clean.includes('فوت')) {
-      const q = clean.replace(/افتح|شغل|ادخل|فوت|على|تطبيق/g, '').trim().toLowerCase();
-      const alias = { 'يوتيوب':'youtube', 'نتفلكس':'netflix', 'نتفليكس':'netflix', 'شاهد':'shahid', 'داونلودر':'downloader', 'سبوتيفاي':'spotify', 'اعدادات':'__settings__', 'الإعدادات':'__settings__' };
-      if (q.includes('اعدادات') || q.includes('الإعدادات')) {
-        closeAyhamOverlay(); openSettings('tabMonitor'); ayhamSpeak('فتحتلك الإعدادات'); return;
-      }
-      if (q.includes('استراحه') || q.includes('استراحة') || q.includes('توقف')) {
-        const sec = parseMinutesSeconds(clean);
-        if (sec > 0) {
-          clearTimeout(ssTimerHandle);
-          ssTimerHandle = setTimeout(() => openScreensaver(), sec * 1000);
-          ayhamSpeak(`صار، بعد ${sec >= 60 ? Math.round(sec/60) + ' دقيقة' : sec + ' ثانية'} أشغل شاشة الاستراحة`);
-        } else { closeAyhamOverlay(); openScreensaver(); }
-        return;
-      }
-      if (q.includes('قران') || q.includes('قرآن')) {
-        state.ssStyle = 'quran'; saveState(); closeAyhamOverlay(); openScreensaver();
-        ayhamSpeak('تم تشغيل وضع القرآن الكريم'); return;
-      }
-      const key = Object.keys(alias).find(k => q.includes(k)) ? alias[Object.keys(alias).find(k => q.includes(k))] : q;
-      const found = allTvApps.find(a => a.name.toLowerCase().includes(key) || a.pkg.toLowerCase().includes(key));
-      if (found) {
-        ayhamSpeak(`جاري فتح ${found.name}`);
-        setTimeout(() => { closeAyhamOverlay(); launchTVApp(found); }, 700);
-        return;
-      }
-    }
-
-    // 2. Screensaver timer ("بعد دقيقة سوي شاشة استراحة")
-    if (clean.includes('استراحه') || clean.includes('استراحة') || clean.includes('توقف')) {
-      const sec = parseMinutesSeconds(clean);
-      if (sec > 0) {
-        clearTimeout(ssTimerHandle);
-        ssTimerHandle = setTimeout(() => openScreensaver(), sec * 1000);
-        ayhamSpeak(`أبشر، راح أشغل شاشة الاستراحة بعد ${sec >= 60 ? Math.round(sec/60) + ' دقيقة' : sec + ' ثانية'}`);
-      } else { closeAyhamOverlay(); openScreensaver(); }
-      return;
-    }
-
-    // 3. Weather
-    if (clean.includes('طقس') || clean.includes('جو') || clean.includes('حراره') || clean.includes('حرارة')) {
-      ayhamSpeak(`الطقس الآن في الكوت: ${weatherStr.replace(/[^\u0600-\u06FF0-9°C· ]/g, '')}`);
-      return;
-    }
-
-    // 4. Time & Date
-    if (clean.includes('ساعه') || clean.includes('ساعة') || clean.includes('وقت') || clean.includes('تاريخ')) {
-      ayhamSpeak(`الساعة الآن ${document.getElementById('cornerClock').textContent}، واليوم ${document.getElementById('heroMeta').textContent}`);
-      return;
-    }
-
-    // 5. Prayer
-    if (clean.includes('صلاه') || clean.includes('صلاة') || clean.includes('اذان') || clean.includes('أذان')) {
-      const np = getNextPrayer();
-      ayhamSpeak(`الصلاة القادمة في الكوت هي صلاة ${np.name} الساعة ${format12(np.time24)}`);
-      return;
-    }
-
-    // 6. Clean RAM / Speed up TV
-    if (clean.includes('نظف') || clean.includes('سرع') || clean.includes('رام') || clean.includes('خلفية')) {
-      const targets = state.killTargets.length ? state.killTargets : allTvApps.map(a => a.pkg);
-      let c = 0;
-      if (window.AndroidTVBridge?.killApps) c = window.AndroidTVBridge.killApps(JSON.stringify(targets));
-      ayhamSpeak(`تم تنظيف الرامات وإغلاق ${c} تطبيقات في الخلفية لتسريع الشاشة`);
-      return;
-    }
-
-    // 7. System performance
-    if (clean.includes('اداء') || clean.includes('أداء') || clean.includes('معالج') || clean.includes('مساحه') || clean.includes('مساحة')) {
-      let stats = { cpuPct: 18, ramPct: 45, storageFreeGb: '5.4' };
-      if (window.AndroidTVBridge?.getSystemStats) { try { stats = JSON.parse(window.AndroidTVBridge.getSystemStats()); } catch (e) {} }
-      ayhamSpeak(`المعالج يستهلك ${stats.cpuPct} بالمية، والرام ${stats.ramPct} بالمية، والمساحة المتبقية ${stats.storageFreeGb} جيجابايت`);
-      return;
-    }
-
-    // 8. Clock style / Wallpaper
-    if (clean.includes('جبل')) { state.clockStyle = 'mountain'; state.bgMode = 'wp10'; saveState(); applyAppearance(); ayhamSpeak('تم تفعيل ساعة وراء الجبل'); return; }
-    if (clean.includes('صحراء') || clean.includes('صحراويه') || clean.includes('صحراوية')) { state.clockStyle = 'desert'; state.bgMode = 'wp11'; saveState(); applyAppearance(); ayhamSpeak('تم تفعيل الساعة الصحراوية'); return; }
-    if (clean.includes('خلفيه') || clean.includes('خلفية')) {
-      const idx = (WALLPAPERS.findIndex(w => w.id === state.bgMode) + 1) % WALLPAPERS.length;
-      state.bgMode = WALLPAPERS[idx].id; saveState(); applyAppearance();
-      ayhamSpeak(`غيرتلك الخلفية إلى ${WALLPAPERS[idx].name}`);
-      return;
-    }
-
-    // 9. Greeting / Identity
-    if (clean.includes('منو') || clean.includes('انت') || clean.includes('أنت')) {
-      ayhamSpeak('أنا أيهم، مساعدك الصوتي الذكي في تلفاز منتظر. تكدر تگلي افتح أي تطبيق أو تسألني عن الطقس والصلاة والوقت!');
-      return;
-    }
-
-    ayhamSpeak('سمعتك، بس ما فهمت الأمر بالضبط. جرب تگول: افتح يوتيوب، أو شلون الجو، أو بعد دقيقة سوي شاشة استراحة.');
-  }
-
-  window.onAyhamSpeech = function (text, isFinal) {
-    const t = (text || '').trim();
-    if (!t) return;
-    const isOpen = document.getElementById('ayhamOverlay').classList.contains('open');
-    if (isOpen) {
-      document.getElementById('ayhamTranscript').textContent = `«${t}»`;
-      if (isFinal) handleAyhamCommand(t);
-    } else if (t.includes('أيهم') || t.includes('ايهم')) {
-      openAyhamOverlay(false);
-      handleAyhamCommand(t);
-    }
-  };
-  window.onAyhamError = function () {
-    if (document.getElementById('ayhamOverlay').classList.contains('open')) {
-      document.getElementById('ayhamStateLabel').textContent = 'ما سمعت صوت واضح، اضغط أيهم وجرب مرة ثانية';
-    }
-  };
 
   /* ==================== APPS & DOCK ==================== */
   function loadInstalledApps() {
@@ -1254,16 +1057,13 @@
   function closeSettings() {
     clearInterval(monitorTimer);
     document.getElementById('settingsScreen').classList.remove('open');
-    const first = document.querySelector('#appDock .tv-focus'); if (first) first.focus();
+    document.querySelector('#appDock .tv-focus')?.focus();
   }
   function switchSettingsTab(tabId) {
     activeSettingsTab = tabId; clearInterval(monitorTimer);
     document.querySelectorAll('.tab-pane').forEach(p => p.style.display = p.id === tabId ? 'block' : 'none');
-    document.querySelectorAll('#settingsSidebar .nav-tab').forEach(t => {
-      const isAct = t.dataset.tab === tabId; t.classList.toggle('active', isAct);
-      if (isAct) document.getElementById('settingsTabTitle').textContent = t.textContent;
-    });
-    if (tabId === 'tabMonitor') { updateMonitorStats(); monitorTimer = setInterval(updateMonitorStats, 2000); }
+    document.querySelectorAll('#settingsNavPills .nav-pill').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+    if (tabId === 'tabMonitor') { updateMonitorStats(); monitorTimer = setInterval(updateMonitorStats, 1500); }
     if (tabId === 'tabAppearance') renderWallpapersGrid();
     if (tabId === 'tabScreensaver') renderNotes();
     if (tabId === 'tabQuran') renderQuranTab();
@@ -1392,17 +1192,19 @@
           </div>
           <div style="display:flex;gap:6px;">
             <button class="chip tv-focus" data-act="sel" data-fkey="bg-sel-${app.pkg}" tabindex="0">${sel ? '✓ محدد' : 'تحديد'}</button>
-            <button class="chip tv-focus" data-act="info" data-fkey="bg-info-${app.pkg}" tabindex="0">⚙️ إعدادات</button>
+            <button class="chip tv-focus" data-act="force" data-fkey="bg-frc-${app.pkg}" tabindex="0" style="border-color:#ef4444;">🛑 إيقاف إجباري</button>
           </div>`;
         row.querySelector('[data-act="sel"]').addEventListener('click', () => {
           playUISound('click'); const i = state.killTargets.indexOf(app.pkg);
           if (i >= 0) state.killTargets.splice(i, 1); else state.killTargets.push(app.pkg);
           saveState(); renderBgKillerTab();
         });
-        row.querySelector('[data-act="info"]').addEventListener('click', () => {
+        row.querySelector('[data-act="force"]').addEventListener('click', () => {
           playUISound('click');
-          if (window.AndroidTVBridge?.openAppDetails) window.AndroidTVBridge.openAppDetails(app.pkg);
-          else showToast('إعدادات التطبيق تعمل على الشاشة');
+          if (window.AndroidTVBridge?.forceStopApp) {
+            window.AndroidTVBridge.forceStopApp(app.pkg);
+            showToast(`جاري إيقاف ${app.name} إجبارياً...`);
+          } else showToast('يعمل على الشاشة');
         });
         listEl.appendChild(row);
       });
@@ -1429,16 +1231,15 @@
 
   function getPermStatus() {
     if (window.AndroidTVBridge?.getPermissionsStatus) { try { return JSON.parse(window.AndroidTVBridge.getPermissionsStatus()); } catch (e) {} }
-    return { mic: false, accessibility: false, usage: false, overlay: false, battery: false };
+    return { accessibility: false, usage: false, overlay: false, battery: false };
   }
   function renderPermissionsList(containerId) {
     const st = getPermStatus();
     const items = [
-      { title: '1. المايكروفون (للمساعد الصوتي أيهم)', desc: 'مطلوب للتحدث مع أيهم وتنفيذ الأوامر الصوتية.', ok: st.mic, fn: () => window.AndroidTVBridge?.requestMicPermission() },
+      { title: '1. إمكانية الوصول (Accessibility)', desc: 'للإيقاف الإجباري الفوري للتطبيقات الثقيلة في الخلفية.', ok: st.accessibility, fn: () => window.AndroidTVBridge?.openAccessibilitySettings() },
       { title: '2. إحصائيات الاستخدام (Usage Access)', desc: 'لمراقبة التطبيقات المستهلكة للرام في الخلفية.', ok: st.usage, fn: () => window.AndroidTVBridge?.openUsageSettings() },
-      { title: '3. الظهور فوق التطبيقات (Overlay)', desc: 'لعرض تنبيهات الأذان وأيهم فوق أي شاشة.', ok: st.overlay, fn: () => window.AndroidTVBridge?.openOverlaySettings() },
-      { title: '4. استثناء تحسين البطارية', desc: 'لإبقاء الواجهة سريعة ومستقرة دائماً.', ok: st.battery, fn: () => window.AndroidTVBridge?.requestIgnoreBatteryOptimization() },
-      { title: '5. إمكانية الوصول (Accessibility)', desc: 'اختيارية للتحكم المتقدم بالنظام.', ok: st.accessibility, fn: () => window.AndroidTVBridge?.openAccessibilitySettings() }
+      { title: '3. الظهور فوق التطبيقات (Overlay)', desc: 'لعرض تنبيهات الأذان فوق أي شاشة.', ok: st.overlay, fn: () => window.AndroidTVBridge?.openOverlaySettings() },
+      { title: '4. استثناء تحسين البطارية', desc: 'لإبقاء الواجهة سريعة ومستقرة دائماً.', ok: st.battery, fn: () => window.AndroidTVBridge?.requestIgnoreBatteryOptimization() }
     ];
     const el = document.getElementById(containerId); el.innerHTML = '';
     items.forEach(item => {
@@ -1454,7 +1255,7 @@
     });
   }
 
-  /* ==================== SCREENSAVER ==================== */
+  /* ==================== 8-WORLD SCREENSAVER ==================== */
   function playNextAyah() {
     if (state.quranEnabled !== 'on' || !document.getElementById('screensaverScreen').classList.contains('active')) return;
     if (!activeSurahData?.ayahs?.length) {
@@ -1473,10 +1274,10 @@
   async function openScreensaver() {
     closeSettings();
     const ss = document.getElementById('screensaverScreen');
+    const world = SS_WORLDS[state.ssStyle] || SS_WORLDS.desert;
     ss.className = `screensaver-screen active ss-mode-${state.ssStyle}`;
-    const wp = WALLPAPERS.find(w => w.id === state.bgMode) || WALLPAPERS[0];
-    const wpUrl = (state.bgMode === 'custom' && state.customWp) ? state.customWp : wp.url;
-    document.getElementById('ssBgLayer').style.backgroundImage = `url('${wpUrl}')`;
+    document.getElementById('ssThemeBadge').textContent = world.label;
+    document.getElementById('ssBgLayer').style.backgroundImage = `url('${world.wp}')`;
     document.getElementById('ssNote').textContent = state.notes[0] || 'تلفاز منتظر — أهلاً بالعائلة';
     updateClock();
 
@@ -1489,7 +1290,7 @@
     }
     clearInterval(galleryTimer);
     if (state.ssStyle === 'gallery') {
-      galleryTimer = setInterval(() => { galleryIdx = (galleryIdx + 1) % WALLPAPERS.length; document.getElementById('ssBgLayer').style.backgroundImage = `url('${WALLPAPERS[galleryIdx].url}')`; }, 18000);
+      galleryTimer = setInterval(() => { galleryIdx = (galleryIdx + 1) % WALLPAPERS.length; document.getElementById('ssBgLayer').style.backgroundImage = `url('${WALLPAPERS[galleryIdx].url}')`; }, 15000);
     }
     if (state.selectedSurah && !activeSurahData) activeSurahData = await getSurahFromDB(state.selectedSurah);
     quranIdx = 0; playNextAyah();
@@ -1509,7 +1310,7 @@
     }
   }
 
-  /* ==================== FAMILY GAMES (WITH PRESERVED FOCUS!) ==================== */
+  /* ==================== FAMILY GAMES (PRESERVED FOCUS) ==================== */
   function renderGameStage() {
     const stage = document.getElementById('gameStage');
     if (activeGame === 'salfa') {
@@ -1606,10 +1407,6 @@
     stage.className = `center-clock-stage clock-style-${state.clockStyle}` + (isCorner ? ' hidden' : '');
     updateClock();
 
-    if (window.AndroidTVBridge?.setWakeWordMode) {
-      window.AndroidTVBridge.setWakeWordMode(state.ayhamWake === 'on');
-    }
-
     document.querySelectorAll('#clockStyleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.cstyle === state.clockStyle));
     document.querySelectorAll('#colorChips .chip').forEach(c => c.classList.toggle('active', c.dataset.color === state.color));
     document.querySelectorAll('#fontChips .chip').forEach(c => c.classList.toggle('active', c.dataset.font === state.font));
@@ -1619,8 +1416,6 @@
     document.querySelectorAll('#idleChips .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.idle) === state.idleSec));
     document.querySelectorAll('#adhanToggleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.adhan === state.adhanAlert));
     document.querySelectorAll('#quranEnableChips .chip').forEach(c => c.classList.toggle('active', c.dataset.qenable === state.quranEnabled));
-    document.querySelectorAll('#ayhamWakeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.awake === state.ayhamWake));
-    document.querySelectorAll('#ayhamVoiceChips .chip').forEach(c => c.classList.toggle('active', c.dataset.avoice === state.ayhamVoice));
   }
 
   function bindEvents() {
@@ -1628,21 +1423,19 @@
     document.getElementById('btnCloseSettings').addEventListener('click', () => { playUISound('click'); closeSettings(); });
     document.getElementById('btnQuickScreensaver').addEventListener('click', () => { playUISound('click'); openScreensaver(); });
     document.getElementById('screensaverScreen').addEventListener('click', closeScreensaver);
-    document.getElementById('btnAyhamMic').addEventListener('click', () => { playUISound('click'); openAyhamOverlay(true); });
-    document.getElementById('btnTestAyham').addEventListener('click', () => { playUISound('click'); openAyhamOverlay(true); });
-    document.getElementById('btnCloseAyham').addEventListener('click', () => { playUISound('click'); closeAyhamOverlay(); });
 
-    document.querySelectorAll('#settingsSidebar .nav-tab').forEach(tab => {
+    document.querySelectorAll('#settingsNavPills .nav-pill').forEach(tab => {
       tab.addEventListener('click', () => { playUISound('click'); switchSettingsTab(tab.dataset.tab); });
     });
 
-    document.getElementById('btnQuickBoostRam').addEventListener('click', () => {
+    document.getElementById('btnCleanCacheAndRam').addEventListener('click', () => {
       playUISound('click');
       const targets = state.killTargets.length ? state.killTargets : allTvApps.map(a => a.pkg);
-      if (window.AndroidTVBridge?.killApps) {
-        const c = window.AndroidTVBridge.killApps(JSON.stringify(targets));
-        showToast(`تم تنظيف الرامات وتحرير ${c} تطبيقات!`); updateMonitorStats();
-      } else showToast('تم تنظيف الرامات!');
+      if (window.AndroidTVBridge?.cleanSystemCache) {
+        const res = window.AndroidTVBridge.cleanSystemCache(JSON.stringify(targets));
+        showToast(res);
+        setTimeout(updateMonitorStats, 400);
+      } else showToast('تم تنظيف الكاش والرامات!');
     });
 
     document.getElementById('btnSelectAllBg').addEventListener('click', () => {
@@ -1651,7 +1444,7 @@
     document.getElementById('btnKillSelected').addEventListener('click', () => {
       playUISound('click');
       if (!state.killTargets.length) return showToast('حدد تطبيقاً واحداً على الأقل');
-      if (window.AndroidTVBridge?.killApps) { const c = window.AndroidTVBridge.killApps(JSON.stringify(state.killTargets)); showToast(`تم إيقاف ${c} تطبيقات`); }
+      if (window.AndroidTVBridge?.killApps) { const c = window.AndroidTVBridge.killApps(JSON.stringify(state.killTargets)); showToast(`تم إيقاف ${c} تطبيقات في الخلفية`); }
     });
 
     document.getElementById('btnSaveNote').addEventListener('click', () => {
@@ -1686,8 +1479,6 @@
     bindChips('#idleChips .chip', 'idleSec', 'idle', true);
     bindChips('#adhanToggleChips .chip', 'adhanAlert', 'adhan');
     bindChips('#quranEnableChips .chip', 'quranEnabled', 'qenable');
-    bindChips('#ayhamWakeChips .chip', 'ayhamWake', 'awake');
-    bindChips('#ayhamVoiceChips .chip', 'ayhamVoice', 'avoice');
 
     document.querySelectorAll('#gamesTabs .chip').forEach(b => b.addEventListener('click', () => {
       playUISound('click'); document.querySelectorAll('#gamesTabs .chip').forEach(x => x.classList.remove('active'));
@@ -1706,17 +1497,15 @@
     resetIdleTimer();
     if (document.getElementById('screensaverScreen').classList.contains('active')) { e.preventDefault(); closeScreensaver(); return; }
     if (e.key === 'Escape' || e.key === 'Backspace') {
-      if (document.getElementById('ayhamOverlay').classList.contains('open')) { e.preventDefault(); closeAyhamOverlay(); return; }
       if (document.getElementById('settingsScreen').classList.contains('open')) { e.preventDefault(); closeSettings(); return; }
     }
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); moveFocus(e.key); }
   });
 
   function moveFocus(dir) {
-    const ayham = document.getElementById('ayhamOverlay');
     const wiz = document.getElementById('permWizard');
     const settings = document.getElementById('settingsScreen');
-    const scope = ayham.classList.contains('open') ? ayham : (wiz.classList.contains('open') ? wiz : (settings.classList.contains('open') ? settings : document.getElementById('homeScreen')));
+    const scope = wiz.classList.contains('open') ? wiz : (settings.classList.contains('open') ? settings : document.getElementById('homeScreen'));
     const items = Array.from(scope.querySelectorAll('.tv-focus')).filter(el => el.offsetParent !== null);
     if (!items.length) return;
     const cur = document.activeElement;
@@ -1738,14 +1527,8 @@
     if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); playUISound('move'); }
   }
 
-  /* ==================== SEQUENCED CINEMATIC SPLASH BOOT ==================== */
+  /* ==================== NETFLIX-STYLE M INTRO BOOT ==================== */
   function bootApp() {
-    const bar = document.getElementById('splashBar');
-    const status = document.getElementById('splashStatus');
-    const s1 = document.getElementById('splashStep1');
-    const s2 = document.getElementById('splashStep2');
-    const s3 = document.getElementById('splashStep3');
-
     applyAppearance();
     bindEvents();
     loadInstalledApps();
@@ -1754,21 +1537,8 @@
     setInterval(updateClock, 1000);
     fetchKutData();
     setInterval(fetchKutData, 1800000);
+    playIntroChord();
 
-    // Step 1: "مرحباً بك..."
-    s1.classList.add('active'); bar.style.width = '30%'; status.textContent = 'جاري تهيئة النظام...';
-    setTimeout(() => {
-      s1.classList.remove('active'); s1.classList.add('exit');
-      s2.classList.add('active'); bar.style.width = '65%'; status.textContent = 'جاري تجهيز التطبيقات والأجواء...';
-    }, 950);
-
-    // Step 2 -> Step 3: "MUNTADHAR TV / تلفاز منتظر"
-    setTimeout(() => {
-      s2.classList.remove('active'); s2.classList.add('exit');
-      s3.classList.add('active'); bar.style.width = '100%'; status.textContent = 'جاهز للاستمتاع!';
-    }, 1950);
-
-    // Reveal Home Screen
     setTimeout(() => {
       document.getElementById('splashScreen').classList.add('hidden');
       resetIdleTimer();
@@ -1779,7 +1549,7 @@
       } else {
         document.querySelector('#appDock .tv-focus')?.focus();
       }
-    }, 3100);
+    }, 2800);
   }
 
   bootApp();
