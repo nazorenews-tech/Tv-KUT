@@ -142,7 +142,7 @@ class MainActivity : AppCompatActivity() {
         try {
             RandomAccessFile("/proc/stat", "r").use { reader ->
                 val line = reader.readLine() ?: return (ramUsedPct / 3).coerceIn(8, 65)
-                val toks = line.trim().split(Regex("\s+"))
+                val toks = line.trim().split(Regex("\\s+"))
                 if (toks.size >= 5) {
                     val user = toks[1].toLong()
                     val nice = toks[2].toLong()
