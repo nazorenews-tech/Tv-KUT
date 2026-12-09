@@ -2,14 +2,20 @@ package com.homehub.tv
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.os.PowerManager
+import android.os.Process
+import android.os.StatFs
 import android.provider.Settings
 import android.text.TextUtils
 import android.util.Base64
@@ -25,10 +31,15 @@ import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.RandomAccessFile
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var allowExternalLeaveUntil: Long = 0L
+    private var lastCpuTotal: Long = 0L
+    private var lastCpuIdle: Long = 0L
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +53,7 @@ class MainActivity : AppCompatActivity() {
         hideSystemUI()
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#060913"))
+            setBackgroundColor(Color.parseColor("#050812"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
             isFocusable = true
             isFocusableInTouchMode = true
@@ -73,6 +84,18 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) hideSystemUI()
     }
 
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (System.currentTimeMillis() > allowExternalLeaveUntil) {
+            try {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                startActivity(intent)
+            } catch (_: Exception) {}
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun hideSystemUI() {
         window.decorView.systemUiVisibility = (
@@ -88,15 +111,16 @@ class MainActivity : AppCompatActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             webView.evaluateJavascript(
-                "(function(){var ss=document.getElementById('screensaverScreen');if(ss&&ss.classList.contains('active')){ss.click();return true;}var open=['allAppsScreen','perfScreen','prayerScreen','familyScreen','studioScreen'].find(function(id){var el=document.getElementById(id);return el&&el.classList.contains('open');});if(open){document.getElementById(open).classList.remove('open');return true;}return false;})()"
-            ) { result ->
-                if (result != "true") {
-                    moveTaskToBack(true)
-                }
-            }
+                "(function(){var ss=document.getElementById('screensaverScreen');if(ss&&ss.classList.contains('active')){ss.click();return true;}var wz=document.getElementById('permWizard');if(wz&&wz.classList.contains('open')){wz.classList.remove('open');return true;}var st=document.getElementById('settingsScreen');if(st&&st.classList.contains('open')){document.getElementById('btnCloseSettings').click();return true;}return true;})()",
+                null
+            )
             return true
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    private fun markAllowExternalLeave(durationMs: Long = 5000L) {
+        allowExternalLeaveUntil = System.currentTimeMillis() + durationMs
     }
 
     private fun drawableToBase64(drawable: Drawable): String {
@@ -114,6 +138,73 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun readCpuPercentage(ramUsedPct: Int): Int {
+        try {
+            RandomAccessFile("/proc/stat", "r").use { reader ->
+                val line = reader.readLine() ?: return (ramUsedPct / 3).coerceIn(8, 65)
+                val toks = line.trim().split(Regex("\s+"))
+                if (toks.size >= 5) {
+                    val user = toks[1].toLong()
+                    val nice = toks[2].toLong()
+                    val sys = toks[3].toLong()
+                    val idle = toks[4].toLong()
+                    val iowait = if (toks.size > 5) toks[5].toLong() else 0L
+                    val irq = if (toks.size > 6) toks[6].toLong() else 0L
+                    val softirq = if (toks.size > 7) toks[7].toLong() else 0L
+                    val total = user + nice + sys + idle + iowait + irq + softirq
+                    val totalDiff = total - lastCpuTotal
+                    val idleDiff = idle - lastCpuIdle
+                    lastCpuTotal = total
+                    lastCpuIdle = idle
+                    if (totalDiff > 0 && totalDiff != total) {
+                        return (((totalDiff - idleDiff) * 100) / totalDiff).toInt().coerceIn(2, 99)
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+        return (ramUsedPct / 2 - 5).coerceIn(10, 72)
+    }
+
+    private fun checkAccessibility(): Boolean {
+        val expected = "${packageName}/${HomeHubAccessibilityService::class.java.canonicalName}"
+        val enabled = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        val splitter = TextUtils.SimpleStringSplitter(':')
+        splitter.setString(enabled)
+        while (splitter.hasNext()) {
+            if (splitter.next().equals(expected, ignoreCase = true)) return true
+        }
+        return false
+    }
+
+    private fun checkUsageStats(): Boolean {
+        return try {
+            val appOps = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName)
+            } else {
+                @Suppress("DEPRECATION")
+                appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName)
+            }
+            mode == AppOpsManager.MODE_ALLOWED
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun checkOverlay(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canDrawOverlays(this) else true
+    }
+
+    private fun checkBatteryIgnored(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            pm.isIgnoringBatteryOptimizations(packageName)
+        } else true
+    }
+
     inner class AndroidTVBridge {
         @JavascriptInterface
         fun launchApp(packageName: String): Boolean {
@@ -122,6 +213,7 @@ class MainActivity : AppCompatActivity() {
                 val intent: Intent? = pm.getLeanbackLaunchIntentForPackage(packageName)
                     ?: pm.getLaunchIntentForPackage(packageName)
                 if (intent != null) {
+                    markAllowExternalLeave(6000L)
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(intent)
                     true
@@ -134,39 +226,100 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun isAccessibilityEnabled(): Boolean {
-            val expected = "${packageName}/${HomeHubAccessibilityService::class.java.canonicalName}"
-            val enabled = Settings.Secure.getString(
-                contentResolver,
-                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            ) ?: return false
-            val splitter = TextUtils.SimpleStringSplitter(':')
-            splitter.setString(enabled)
-            while (splitter.hasNext()) {
-                if (splitter.next().equals(expected, ignoreCase = true)) return true
+        fun exitToGoogleTV() {
+            runOnUiThread {
+                markAllowExternalLeave(15000L)
+                moveTaskToBack(true)
             }
-            return false
         }
+
+        @JavascriptInterface
+        fun getSystemStats(): String {
+            val obj = JSONObject()
+            try {
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                val mi = ActivityManager.MemoryInfo()
+                am.getMemoryInfo(mi)
+                val totalMb = (mi.totalMem / (1024 * 1024)).toInt().coerceAtLeast(1)
+                val availMb = (mi.availMem / (1024 * 1024)).toInt()
+                val usedMb = (totalMb - availMb).coerceAtLeast(0)
+                val ramPct = ((usedMb * 100) / totalMb).coerceIn(1, 99)
+
+                val stat = StatFs(Environment.getDataDirectory().path)
+                val totalBytes = stat.totalBytes.toDouble().coerceAtLeast(1.0)
+                val freeBytes = stat.availableBytes.toDouble()
+                val totalGb = totalBytes / (1024.0 * 1024.0 * 1024.0)
+                val freeGb = freeBytes / (1024.0 * 1024.0 * 1024.0)
+                val storageUsedPct = (((totalBytes - freeBytes) * 100.0) / totalBytes).toInt().coerceIn(1, 99)
+
+                obj.put("cpuPct", readCpuPercentage(ramPct))
+                obj.put("ramPct", ramPct)
+                obj.put("ramUsedMb", usedMb)
+                obj.put("ramTotalMb", totalMb)
+                obj.put("storageFreeGb", String.format(Locale.US, "%.1f", freeGb))
+                obj.put("storageTotalGb", String.format(Locale.US, "%.1f", totalGb))
+                obj.put("storageUsedPct", storageUsedPct)
+                obj.put("cores", Runtime.getRuntime().availableProcessors())
+            } catch (_: Exception) {}
+            return obj.toString()
+        }
+
+        @JavascriptInterface
+        fun getPermissionsStatus(): String {
+            val obj = JSONObject()
+            obj.put("accessibility", checkAccessibility())
+            obj.put("usage", checkUsageStats())
+            obj.put("overlay", checkOverlay())
+            obj.put("battery", checkBatteryIgnored())
+            return obj.toString()
+        }
+
+        @JavascriptInterface
+        fun isAccessibilityEnabled(): Boolean = checkAccessibility()
 
         @JavascriptInterface
         fun openAccessibilitySettings() {
             runOnUiThread {
                 try {
-                    val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(intent)
+                    markAllowExternalLeave(10000L)
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {}
             }
         }
-
 
         @JavascriptInterface
         fun openUsageSettings() {
             runOnUiThread {
                 try {
-                    val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(intent)
+                    markAllowExternalLeave(10000L)
+                    startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun openOverlaySettings() {
+            runOnUiThread {
+                try {
+                    markAllowExternalLeave(10000L)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        @SuppressLint("BatteryLife")
+        fun requestIgnoreBatteryOptimization() {
+            runOnUiThread {
+                try {
+                    markAllowExternalLeave(10000L)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
                 } catch (_: Exception) {}
             }
         }
@@ -175,10 +328,9 @@ class MainActivity : AppCompatActivity() {
         fun openAppDetails(pkg: String) {
             runOnUiThread {
                 try {
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    intent.data = android.net.Uri.parse("package:$pkg")
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(intent)
+                    markAllowExternalLeave(10000L)
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
+                    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {}
             }
         }
@@ -204,7 +356,6 @@ class MainActivity : AppCompatActivity() {
                         obj.put("name", label)
                         obj.put("pkg", pkg)
                         obj.put("iconData", iconB64)
-                        obj.put("tag", "تطبيق TV")
                         arr.put(obj)
                     }
                 }

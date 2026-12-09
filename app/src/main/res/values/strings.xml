@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">HomeHub TV</string>
-    <string name="accessibility_service_label">HomeHub TV System Assistant</string>
-    <string name="accessibility_service_description">يساعد تطبيق HomeHub TV على تحسين أداء شاشة TCL وإدارة التطبيقات في الخلفية.</string>
+    <string name="app_name">MUNTADHAR TV</string>
+    <string name="accessibility_service_label">MUNTADHAR TV System Assistant</string>
+    <string name="accessibility_service_description">يساعد تطبيق تلفاز منتظر (MUNTADHAR TV) على تحسين أداء الشاشة وإدارة التطبيقات في الخلفية.</string>
 </resources>
