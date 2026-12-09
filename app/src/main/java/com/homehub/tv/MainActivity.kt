@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             webView.evaluateJavascript(
-                "(function(){var ss=document.getElementById('screensaverOverlay');if(ss&&ss.classList.contains('active')){ss.click();return true;}var open=['allAppsModal','studioModal','perfModal','familyModal'].find(function(id){var el=document.getElementById(id);return el&&el.classList.contains('open');});if(open){document.getElementById(open).classList.remove('open');return true;}return false;})()"
+                "(function(){var ss=document.getElementById('screensaverScreen');if(ss&&ss.classList.contains('active')){ss.click();return true;}var open=['allAppsScreen','perfScreen','prayerScreen','familyScreen','studioScreen'].find(function(id){var el=document.getElementById(id);return el&&el.classList.contains('open');});if(open){document.getElementById(open).classList.remove('open');return true;}return false;})()"
             ) { result ->
                 if (result != "true") {
                     moveTaskToBack(true)
@@ -153,6 +153,30 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 try {
                     val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
+                } catch (_: Exception) {}
+            }
+        }
+
+
+        @JavascriptInterface
+        fun openUsageSettings() {
+            runOnUiThread {
+                try {
+                    val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun openAppDetails(pkg: String) {
+            runOnUiThread {
+                try {
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    intent.data = android.net.Uri.parse("package:$pkg")
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(intent)
                 } catch (_: Exception) {}
