@@ -1,10 +1,12 @@
 package com.homehub.tv
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -13,10 +15,16 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.os.StatFs
 import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
 import android.text.TextUtils
 import android.util.Base64
 import android.view.KeyEvent
@@ -28,18 +36,28 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.RandomAccessFile
 import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private lateinit var webView: WebView
     private var allowExternalLeaveUntil: Long = 0L
     private var lastCpuTotal: Long = 0L
     private var lastCpuIdle: Long = 0L
+
+    private var tts: TextToSpeech? = null
+    private var ttsReady: Boolean = false
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var wakeWordEnabled: Boolean = false
+    private var isForeground: Boolean = false
+    private var isListening: Boolean = false
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,8 +70,10 @@ class MainActivity : AppCompatActivity() {
         }
         hideSystemUI()
 
+        tts = TextToSpeech(this, this)
+
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#050812"))
+            setBackgroundColor(Color.parseColor("#050811"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
             isFocusable = true
             isFocusableInTouchMode = true
@@ -77,6 +97,39 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val res = tts?.setLanguage(Locale("ar", "IQ"))
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts?.setLanguage(Locale("ar"))
+            }
+            ttsReady = true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isForeground = true
+        if (wakeWordEnabled && checkMicPermission()) {
+            mainHandler.postDelayed({ startListeningInternal() }, 1200)
+        }
+    }
+
+    override fun onPause() {
+        isForeground = false
+        stopListeningInternal()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        try {
+            speechRecognizer?.destroy()
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {}
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -111,15 +164,84 @@ class MainActivity : AppCompatActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             webView.evaluateJavascript(
-                "(function(){var ss=document.getElementById('screensaverScreen');if(ss&&ss.classList.contains('active')){ss.click();return true;}var wz=document.getElementById('permWizard');if(wz&&wz.classList.contains('open')){wz.classList.remove('open');return true;}var st=document.getElementById('settingsScreen');if(st&&st.classList.contains('open')){document.getElementById('btnCloseSettings').click();return true;}return true;})()",
+                "(function(){var ss=document.getElementById('screensaverScreen');if(ss&&ss.classList.contains('active')){ss.click();return true;}var ay=document.getElementById('ayhamOverlay');if(ay&&ay.classList.contains('open')){document.getElementById('btnCloseAyham').click();return true;}var wz=document.getElementById('permWizard');if(wz&&wz.classList.contains('open')){wz.classList.remove('open');return true;}var st=document.getElementById('settingsScreen');if(st&&st.classList.contains('open')){document.getElementById('btnCloseSettings').click();return true;}return true;})()",
                 null
             )
+            return true
+        }
+        if (keyCode == KeyEvent.KEYCODE_SEARCH || keyCode == KeyEvent.KEYCODE_VOICE_ASSIST) {
+            webView.evaluateJavascript("document.getElementById('btnAyhamMic')?.click()", null)
             return true
         }
         return super.onKeyDown(keyCode, event)
     }
 
-    private fun markAllowExternalLeave(durationMs: Long = 5000L) {
+    private fun startListeningInternal() {
+        if (!isForeground || isListening || !checkMicPermission()) return
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) return
+        try {
+            if (speechRecognizer == null) {
+                speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                    setRecognitionListener(object : RecognitionListener {
+                        override fun onReadyForSpeech(params: Bundle?) { isListening = true }
+                        override fun onBeginningOfSpeech() {}
+                        override fun onRmsChanged(rmsdB: Float) {}
+                        override fun onBufferReceived(buffer: ByteArray?) {}
+                        override fun onEndOfSpeech() { isListening = false }
+                        override fun onError(error: Int) {
+                            isListening = false
+                            if (error != SpeechRecognizer.ERROR_NO_MATCH && error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                                webView.evaluateJavascript("window.onAyhamError && window.onAyhamError()", null)
+                            }
+                            if (wakeWordEnabled && isForeground) {
+                                mainHandler.postDelayed({ startListeningInternal() }, 900)
+                            }
+                        }
+                        override fun onResults(results: Bundle?) {
+                            isListening = false
+                            val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                            val text = list?.firstOrNull() ?: ""
+                            if (text.isNotEmpty()) {
+                                val escaped = JSONObject.quote(text)
+                                webView.evaluateJavascript("window.onAyhamSpeech && window.onAyhamSpeech($escaped, true)", null)
+                            }
+                            if (wakeWordEnabled && isForeground) {
+                                mainHandler.postDelayed({ startListeningInternal() }, 1200)
+                            }
+                        }
+                        override fun onPartialResults(partialResults: Bundle?) {
+                            val list = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                            val text = list?.firstOrNull() ?: ""
+                            if (text.isNotEmpty()) {
+                                val escaped = JSONObject.quote(text)
+                                webView.evaluateJavascript("window.onAyhamSpeech && window.onAyhamSpeech($escaped, false)", null)
+                            }
+                        }
+                        override fun onEvent(eventType: Int, params: Bundle?) {}
+                    })
+                }
+            }
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-IQ")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar-IQ")
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            }
+            speechRecognizer?.startListening(intent)
+        } catch (_: Exception) {
+            isListening = false
+        }
+    }
+
+    private fun stopListeningInternal() {
+        try {
+            speechRecognizer?.stopListening()
+            isListening = false
+        } catch (_: Exception) {}
+    }
+
+    private fun markAllowExternalLeave(durationMs: Long = 6000L) {
         allowExternalLeaveUntil = System.currentTimeMillis() + durationMs
     }
 
@@ -133,9 +255,7 @@ class MainActivity : AppCompatActivity() {
             val baos = ByteArrayOutputStream()
             bmp.compress(Bitmap.CompressFormat.PNG, 85, baos)
             Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
-        } catch (_: Exception) {
-            ""
-        }
+        } catch (_: Exception) { "" }
     }
 
     private fun readCpuPercentage(ramUsedPct: Int): Int {
@@ -165,12 +285,13 @@ class MainActivity : AppCompatActivity() {
         return (ramUsedPct / 2 - 5).coerceIn(10, 72)
     }
 
+    private fun checkMicPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    }
+
     private fun checkAccessibility(): Boolean {
         val expected = "${packageName}/${HomeHubAccessibilityService::class.java.canonicalName}"
-        val enabled = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
         val splitter = TextUtils.SimpleStringSplitter(':')
         splitter.setString(enabled)
         while (splitter.hasNext()) {
@@ -189,23 +310,58 @@ class MainActivity : AppCompatActivity() {
                 appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName)
             }
             mode == AppOpsManager.MODE_ALLOWED
-        } catch (_: Exception) {
-            false
-        }
+        } catch (_: Exception) { false }
     }
 
-    private fun checkOverlay(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canDrawOverlays(this) else true
-    }
+    private fun checkOverlay(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canDrawOverlays(this) else true
 
     private fun checkBatteryIgnored(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-            pm.isIgnoringBatteryOptimizations(packageName)
+            (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
         } else true
     }
 
     inner class AndroidTVBridge {
+        @JavascriptInterface
+        fun startVoiceCommand() {
+            runOnUiThread {
+                if (!checkMicPermission()) {
+                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
+                    return@runOnUiThread
+                }
+                stopListeningInternal()
+                mainHandler.postDelayed({ startListeningInternal() }, 150)
+            }
+        }
+
+        @JavascriptInterface
+        fun setWakeWordMode(enabled: Boolean) {
+            runOnUiThread {
+                wakeWordEnabled = enabled
+                if (enabled && checkMicPermission() && isForeground) {
+                    startListeningInternal()
+                } else if (!enabled) {
+                    stopListeningInternal()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun speakArabic(text: String) {
+            runOnUiThread {
+                if (ttsReady) {
+                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ayham_tts")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestMicPermission() {
+            runOnUiThread {
+                ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
+            }
+        }
+
         @JavascriptInterface
         fun launchApp(packageName: String): Boolean {
             return try {
@@ -217,12 +373,8 @@ class MainActivity : AppCompatActivity() {
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(intent)
                     true
-                } else {
-                    false
-                }
-            } catch (_: Exception) {
-                false
-            }
+                } else false
+            } catch (_: Exception) { false }
         }
 
         @JavascriptInterface
@@ -267,6 +419,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getPermissionsStatus(): String {
             val obj = JSONObject()
+            obj.put("mic", checkMicPermission())
             obj.put("accessibility", checkAccessibility())
             obj.put("usage", checkUsageStats())
             obj.put("overlay", checkOverlay())
@@ -280,20 +433,14 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openAccessibilitySettings() {
             runOnUiThread {
-                try {
-                    markAllowExternalLeave(10000L)
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (_: Exception) {}
+                try { markAllowExternalLeave(10000L); startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
             }
         }
 
         @JavascriptInterface
         fun openUsageSettings() {
             runOnUiThread {
-                try {
-                    markAllowExternalLeave(10000L)
-                    startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (_: Exception) {}
+                try { markAllowExternalLeave(10000L); startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
             }
         }
 
@@ -303,8 +450,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     markAllowExternalLeave(10000L)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
-                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                 } catch (_: Exception) {}
             }
@@ -317,8 +463,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     markAllowExternalLeave(10000L)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
-                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                 } catch (_: Exception) {}
             }
@@ -329,8 +474,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 try {
                     markAllowExternalLeave(10000L)
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
-                    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {}
             }
         }
@@ -350,12 +494,10 @@ class MainActivity : AppCompatActivity() {
                     for (ri in resolved) {
                         val pkg = ri.activityInfo.packageName
                         if (pkg == packageName || !seen.add(pkg)) continue
-                        val label = ri.loadLabel(pm).toString()
-                        val iconB64 = drawableToBase64(ri.loadIcon(pm))
                         val obj = JSONObject()
-                        obj.put("name", label)
+                        obj.put("name", ri.loadLabel(pm).toString())
                         obj.put("pkg", pkg)
-                        obj.put("iconData", iconB64)
+                        obj.put("iconData", drawableToBase64(ri.loadIcon(pm)))
                         arr.put(obj)
                     }
                 }
@@ -371,10 +513,7 @@ class MainActivity : AppCompatActivity() {
                 val arr = JSONArray(jsonPackages)
                 for (i in 0 until arr.length()) {
                     val pkg = arr.getString(i)
-                    if (pkg != packageName) {
-                        am.killBackgroundProcesses(pkg)
-                        killed++
-                    }
+                    if (pkg != packageName) { am.killBackgroundProcesses(pkg); killed++ }
                 }
             } catch (_: Exception) {}
             return killed
