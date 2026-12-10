@@ -9,6 +9,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.media.tv.TvContract
+import android.media.tv.TvInputInfo
+import android.media.tv.TvInputManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -34,6 +37,8 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -226,6 +231,40 @@ class MainActivity : AppCompatActivity() {
         return (base + selfDeltaPct / 2 + pulse).coerceIn(6, 94)
     }
 
+    private fun readCpuTempCelsius(): Int {
+        val candidates = mutableListOf<String>()
+        for (i in 0..19) {
+            candidates.add("/sys/class/thermal/thermal_zone$i/temp")
+            candidates.add("/sys/devices/virtual/thermal/thermal_zone$i/temp")
+        }
+        for (i in 0..4) {
+            candidates.add("/sys/class/hwmon/hwmon$i/temp1_input")
+            candidates.add("/sys/class/hwmon/hwmon$i/temp2_input")
+        }
+        for (path in candidates) {
+            try {
+                val f = File(path)
+                if (f.exists() && f.canRead()) {
+                    val raw = f.readText().trim().toDoubleOrNull() ?: continue
+                    val c = if (raw > 1000.0) (raw / 1000.0).toInt() else raw.toInt()
+                    if (c in 20..105) return c
+                }
+            } catch (_: Exception) {}
+        }
+        return -1
+    }
+
+    private fun getBackupFile(): File {
+        try {
+            val dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            if (dl != null && (dl.exists() || dl.mkdirs()) && dl.canWrite()) {
+                return File(dl, "muntadhar_tv_backup.json")
+            }
+        } catch (_: Exception) {}
+        val ext = getExternalFilesDir(null) ?: filesDir
+        return File(ext, "muntadhar_tv_backup.json")
+    }
+
     private fun deleteDirContents(dir: File?): Long {
         if (dir == null || !dir.exists()) return 0L
         var freed = 0L
@@ -325,6 +364,7 @@ class MainActivity : AppCompatActivity() {
                 obj.put("storageTotalGb", String.format(Locale.US, "%.1f", totalGb))
                 obj.put("storageUsedPct", storageUsedPct)
                 obj.put("cores", Runtime.getRuntime().availableProcessors())
+                obj.put("cpuTempC", readCpuTempCelsius())
             } catch (_: Exception) {}
             return obj.toString()
         }
@@ -375,6 +415,143 @@ class MainActivity : AppCompatActivity() {
                     )
                 } catch (_: Exception) {}
             }
+        }
+
+        @JavascriptInterface
+        fun getTvInputs(): String {
+            val arr = JSONArray()
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    val tim = getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager
+                    val list = tim?.tvInputList ?: emptyList()
+                    for (info in list) {
+                        if (info.isHidden(this@MainActivity)) continue
+                        val lbl = info.loadLabel(this@MainActivity)?.toString() ?: info.id
+                        val obj = JSONObject()
+                        obj.put("id", info.id)
+                        obj.put("label", lbl)
+                        obj.put("type", info.type)
+                        obj.put("isFallback", false)
+                        arr.put(obj)
+                    }
+                }
+            } catch (_: Exception) {}
+            if (arr.length() == 0) {
+                val defaults = listOf(
+                    Pair("HDMI 1", "hdmi1"),
+                    Pair("HDMI 2", "hdmi2"),
+                    Pair("HDMI 3", "hdmi3"),
+                    Pair("AV", "av"),
+                    Pair("Live TV", "tv")
+                )
+                for ((label, id) in defaults) {
+                    val obj = JSONObject()
+                    obj.put("id", id)
+                    obj.put("label", label)
+                    obj.put("type", 1007)
+                    obj.put("isFallback", true)
+                    arr.put(obj)
+                }
+            }
+            return arr.toString()
+        }
+
+        @JavascriptInterface
+        fun switchTvInput(inputId: String, label: String): Boolean {
+            try {
+                markAllowExternalLeave(8000L)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && !inputId.startsWith("hdmi") && inputId != "av" && inputId != "tv") {
+                    val uri = TvContract.buildChannelUriForPassthroughInput(inputId)
+                    val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
+                    return true
+                }
+                // Try Android TV input picker / Live Channels / TCL TV input intent
+                val intents = listOf(
+                    Intent("com.android.tv.action.VIEW_INPUTS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/passthrough/$inputId")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                for (it in intents) {
+                    if (it.resolveActivity(packageManager) != null) {
+                        startActivity(it)
+                        return true
+                    }
+                }
+                // Fallback: dispatch TV_INPUT key event to open system input switcher
+                runOnUiThread {
+                    try {
+                        dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TV_INPUT))
+                        dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_TV_INPUT))
+                    } catch (_: Exception) {}
+                }
+                return true
+            } catch (_: Exception) {}
+            return false
+        }
+
+        @JavascriptInterface
+        fun testNetworkSpeed() {
+            Thread {
+                val res = JSONObject()
+                try {
+                    val t0 = SystemClock.elapsedRealtime()
+                    val pingConn = (URL("https://www.google.com/generate_204").openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 4000
+                        readTimeout = 4000
+                        requestMethod = "HEAD"
+                    }
+                    pingConn.responseCode
+                    pingConn.disconnect()
+                    val pingMs = (SystemClock.elapsedRealtime() - t0).coerceAtLeast(1L)
+
+                    val dlStart = SystemClock.elapsedRealtime()
+                    val dlConn = (URL("https://speed.cloudflare.com/__down?bytes=1500000").openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 5000
+                        readTimeout = 7000
+                    }
+                    val buf = ByteArray(16384)
+                    var totalBytes = 0L
+                    dlConn.inputStream.use { inp ->
+                        while (true) {
+                            val r = inp.read(buf)
+                            if (r <= 0) break
+                            totalBytes += r
+                            if (SystemClock.elapsedRealtime() - dlStart > 6500L) break
+                        }
+                    }
+                    dlConn.disconnect()
+                    val sec = ((SystemClock.elapsedRealtime() - dlStart).coerceAtLeast(100L)) / 1000.0
+                    val mbps = (totalBytes * 8.0 / 1_000_000.0) / sec
+                    res.put("ok", true)
+                    res.put("pingMs", pingMs)
+                    res.put("mbps", String.format(Locale.US, "%.1f", mbps))
+                } catch (_: Exception) {
+                    res.put("ok", false)
+                }
+                val quoted = JSONObject.quote(res.toString())
+                runOnUiThread {
+                    webView.evaluateJavascript("window.onSpeedTestResult && window.onSpeedTestResult($quoted)", null)
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun exportBackup(json: String): String {
+            return try {
+                val f = getBackupFile()
+                f.writeText(json, Charsets.UTF_8)
+                "تم حفظ النسخة الاحتياطية: ${f.name}"
+            } catch (_: Exception) {
+                "تعذر حفظ النسخة الاحتياطية"
+            }
+        }
+
+        @JavascriptInterface
+        fun importBackup(): String {
+            return try {
+                val f = getBackupFile()
+                if (f.exists()) f.readText(Charsets.UTF_8) else ""
+            } catch (_: Exception) { "" }
         }
 
         @JavascriptInterface

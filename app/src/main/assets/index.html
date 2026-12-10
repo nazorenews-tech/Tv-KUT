@@ -72,49 +72,62 @@
       background: #000000;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       overflow: hidden;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
     .splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .nf-stage {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #000000;
     }
     .nf-m-logo {
-      width: 190px; height: 150px; position: relative;
-      animation: nfZoomIn 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      width: 210px; height: 170px; position: absolute;
+      animation: nfMSequence 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes nfZoomIn {
-      0% { transform: scale(0.6); opacity: 0; }
-      25% { transform: scale(1); opacity: 1; }
-      72% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 42px rgba(229, 9, 20, 0.75)); }
-      100% { transform: scale(2.8); opacity: 0; }
+    .nf-m-stroke {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      animation: nfDrawStroke 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .nf-m-stroke.s2 { animation-delay: 0.16s; }
+    .nf-m-stroke.s3 { animation-delay: 0.32s; }
+    .nf-m-stroke.s4 { animation-delay: 0.48s; }
+    @keyframes nfDrawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes nfMSequence {
+      0% { transform: scale(0.85); opacity: 0.2; }
+      35% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 28px rgba(229, 9, 20, 0.8)); }
+      78% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 44px rgba(229, 9, 20, 0.95)); }
+      100% { transform: scale(2.6); opacity: 0; }
     }
     .nf-brand-reveal {
-      position: absolute; text-align: center; opacity: 0;
-      animation: nfBrandIn 1.3s ease forwards 1.45s;
+      position: relative; text-align: center; opacity: 0;
+      padding: 22px 44px; border-radius: 22px;
+      background: radial-gradient(circle, rgba(127, 29, 29, 0.28) 0%, rgba(0, 0, 0, 0.95) 75%);
+      border: 1px solid rgba(229, 9, 20, 0.32);
+      animation: nfBrandIn 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.65s;
     }
     @keyframes nfBrandIn {
-      0% { opacity: 0; transform: scale(0.88); }
+      0% { opacity: 0; transform: scale(0.9); }
       45% { opacity: 1; transform: scale(1); }
       100% { opacity: 1; transform: scale(1.03); }
     }
     .nf-title-en {
-      font-size: clamp(2.8rem, 6.8vw, 5.5rem); font-weight: 900; letter-spacing: 8px;
-      background: linear-gradient(135deg, #ffffff 10%, #fca5a5 48%, #ef4444 90%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 8px 34px rgba(229, 9, 20, 0.55));
+      font-size: clamp(2.8rem, 6.8vw, 5.4rem); font-weight: 900; letter-spacing: 8px;
+      color: #E50914;
+      text-shadow: 0 0 28px rgba(229, 9, 20, 0.7), 0 6px 18px #000000;
     }
     .nf-title-ar {
-      font-size: clamp(1.5rem, 3.2vw, 2.4rem); font-weight: 900; color: #f8fafc; margin-top: 4px;
-      letter-spacing: 1px;
+      font-size: clamp(1.5rem, 3.2vw, 2.3rem); font-weight: 900; color: #ffffff; margin-top: 6px;
+      letter-spacing: 1px; text-shadow: 0 4px 16px rgba(229, 9, 20, 0.45);
     }
     .nf-spectrum {
-      position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
-      width: 260px; height: 3px; border-radius: 999px;
-      background: linear-gradient(90deg, transparent, #ef4444, #f59e0b, #38bdf8, transparent);
-      animation: spectrumGlow 1.5s ease-in-out infinite;
+      margin: 14px auto 0;
+      width: 240px; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #E50914, #ffffff, #E50914, transparent);
     }
-    @keyframes spectrumGlow { 0%,100% { opacity: 0.4; width: 180px; } 50% { opacity: 1; width: 320px; } }
 
     /* ==================== CLEAN HOME SCREEN ==================== */
     .home-screen {
@@ -348,6 +361,90 @@
     .tv-toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 500; background: rgba(10,14,26,0.95); color: #fff; border: 2px solid var(--accent); padding: 10px 24px; border-radius: 999px; font-weight: 800; display: none; }
     .tv-toast.show { display: block; }
 
+
+    /* Luxury Analog Clock */
+    .clock-style-analog .hero-meta { font-size: 1.05rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .analog-wrap { width: 220px; height: 220px; margin: 0 auto; position: relative; }
+    .ss-analog-wrap { width: 260px; height: 260px; margin: 0 auto; position: relative; }
+
+    /* Art Frame Mode */
+    .ss-mode-artframe { padding: 38px 54px; }
+    .ss-mode-artframe .ss-bg { inset: 28px; border-radius: 18px; border: 14px solid #1c1917; box-shadow: inset 0 0 0 2px #d97706, 0 24px 60px rgba(0,0,0,0.95); }
+    .ss-mode-artframe .ss-vignette { inset: 42px; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.68)); }
+    .ss-mode-artframe .ss-stage { align-items: flex-end; padding-inline: 28px; }
+    .ss-mode-artframe .ss-giant-clock { font-family: 'Amiri', serif; font-size: clamp(3.4rem, 7vw, 5.5rem); color: #fef3c7; }
+    .ss-mode-artframe .ss-quran-pill { max-width: 480px; background: rgba(15, 12, 10, 0.82); border-color: rgba(245, 158, 11, 0.45); }
+
+    /* Analog Screensaver */
+    .ss-mode-analog .ss-stage { flex-direction: row; align-items: center; justify-content: space-around; }
+    .ss-mode-analog .ss-quran-pill { max-width: 560px; border-color: rgba(245, 158, 11, 0.5); background: rgba(18, 12, 6, 0.82); }
+
+    /* Calendar & Holidays */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 10px; }
+    .cal-head { text-align: center; font-weight: 900; font-size: 0.82rem; color: var(--accent); padding: 6px 0; }
+    .cal-cell { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; padding: 8px 6px; text-align: center; min-height: 62px; display: flex; flex-direction: column; justify-content: space-between; }
+    .cal-cell.today { border: 2px solid var(--accent); background: rgba(56, 189, 248, 0.18); }
+    .cal-cell.white-day { border-color: #facc15; background: rgba(250, 204, 21, 0.1); }
+    .cal-g { font-size: 1rem; font-weight: 900; }
+    .cal-h { font-size: 0.72rem; color: #fde68a; font-weight: 700; }
+    .holiday-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    .holiday-row.upcoming { border-color: #34d399; background: rgba(16, 185, 129, 0.12); }
+    .countdown-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a; font-size: 0.82rem; font-weight: 800; margin-top: 6px; }
+
+
+    /* ==================== TV INPUTS (3 DESIGNS) ==================== */
+    .tv-inputs-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tv-input-btn { font-family: inherit; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .inputs-style-pills .tv-input-btn {
+      padding: 7px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255,255,255,0.22); font-size: 0.82rem; font-weight: 800;
+    }
+    .inputs-style-pills .tv-input-btn:focus { background: var(--accent); color: #050d18; border-color: transparent; }
+
+    .inputs-style-cards .tv-input-btn {
+      padding: 9px 15px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(30,41,59,0.88), rgba(15,23,42,0.92));
+      border: 1px solid var(--accent); font-size: 0.84rem; font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .inputs-style-cards .tv-input-btn:focus { background: var(--accent); color: #050d18; }
+
+    .inputs-style-minimal .tv-input-btn {
+      padding: 5px 11px; border-radius: 8px; background: rgba(0,0,0,0.52);
+      border: 1px solid rgba(255,255,255,0.14); font-size: 0.76rem; font-weight: 700; color: rgba(255,255,255,0.88);
+    }
+    .inputs-style-minimal .tv-input-btn:focus { background: #fff; color: #000; }
+
+    /* ==================== LIGHTWEIGHT ANIMATED WALLPAPER LAYER ==================== */
+    .anim-wp-layer {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none;
+      opacity: 0.55; will-change: transform, opacity;
+    }
+    .anim-wp-layer.active { display: block; }
+    .anim-wp-layer.paused { animation-play-state: paused !important; }
+    @keyframes animDrift {
+      0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.45; }
+      50% { transform: scale(1.08) translate3d(-2%, 1.5%, 0); opacity: 0.72; }
+    }
+    .anim-aurora-flow { background: radial-gradient(circle at 25% 30%, rgba(16,185,129,0.55), transparent 55%), radial-gradient(circle at 75% 65%, rgba(56,189,248,0.45), transparent 55%); animation: animDrift 14s ease-in-out infinite; }
+    .anim-ocean-waves { background: radial-gradient(ellipse at 50% 85%, rgba(14,165,233,0.6), transparent 60%), radial-gradient(circle at 20% 20%, rgba(30,64,175,0.4), transparent 50%); animation: animDrift 12s ease-in-out infinite; }
+    .anim-starlight { background: radial-gradient(circle at 30% 25%, rgba(167,139,250,0.45), transparent 45%), radial-gradient(circle at 75% 75%, rgba(99,102,241,0.4), transparent 50%); animation: animDrift 16s ease-in-out infinite; }
+    .anim-fireplace { background: radial-gradient(ellipse at 50% 95%, rgba(239,68,68,0.65), transparent 55%), radial-gradient(circle at 50% 70%, rgba(245,158,11,0.45), transparent 45%); animation: animDrift 8s ease-in-out infinite; }
+    .anim-rain-night { background: linear-gradient(175deg, rgba(15,23,42,0.5) 0%, rgba(56,189,248,0.28) 50%, rgba(2,6,23,0.6) 100%); animation: animDrift 10s ease-in-out infinite; }
+    .anim-sunset-clouds { background: radial-gradient(circle at 80% 30%, rgba(249,115,22,0.55), transparent 55%), radial-gradient(circle at 20% 75%, rgba(244,63,94,0.4), transparent 55%); animation: animDrift 15s ease-in-out infinite; }
+    .anim-cyber-neon { background: radial-gradient(circle at 20% 50%, rgba(236,72,153,0.5), transparent 50%), radial-gradient(circle at 80% 50%, rgba(34,211,238,0.5), transparent 50%); animation: animDrift 11s ease-in-out infinite; }
+    .anim-jasmine-breeze { background: radial-gradient(circle at 50% 35%, rgba(52,211,153,0.42), transparent 55%), radial-gradient(circle at 30% 80%, rgba(253,230,138,0.32), transparent 50%); animation: animDrift 14s ease-in-out infinite; }
+
+    /* ==================== 5 QURAN AYAH TYPOGRAPHY STYLES ==================== */
+    .ss-quran-pill.qstyle-royal-box { background: rgba(14, 10, 4, 0.84); border: 2px solid rgba(251, 191, 36, 0.6); box-shadow: 0 12px 36px rgba(0,0,0,0.7); }
+    .ss-quran-pill.qstyle-floating-clean { background: transparent !important; border: none !important; box-shadow: none !important; text-shadow: 0 4px 18px rgba(0,0,0,0.95), 0 0 24px rgba(0,0,0,0.8); }
+    .ss-quran-pill.qstyle-calligraphy-scroll { background: linear-gradient(135deg, rgba(28, 20, 12, 0.88), rgba(15, 10, 6, 0.9)); border: 1px solid #d97706; border-radius: 8px 28px 8px 28px; }
+    .ss-quran-pill.qstyle-calligraphy-scroll .ss-quran-ayah { font-family: 'Amiri', serif; color: #fef3c7; }
+    .ss-quran-pill.qstyle-neon-verse { background: rgba(4, 10, 22, 0.78); border: 1px solid var(--accent); box-shadow: 0 0 24px rgba(56,189,248,0.28); }
+    .ss-quran-pill.qstyle-neon-verse .ss-quran-ayah { color: #e0f2fe; text-shadow: 0 0 14px rgba(56,189,248,0.55); }
+    .ss-quran-pill.qstyle-minimal-banner { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 12px 20px; }
+    .ss-quran-pill.qstyle-minimal-banner .ss-quran-ayah { font-size: clamp(1.15rem, 2vw, 1.65rem); }
+
     @media (max-width: 720px) {
       .ss-bottom-bar { grid-template-columns: repeat(2, 1fr); }
     }
@@ -360,17 +457,13 @@
     <div class="nf-stage">
       <svg class="nf-m-logo" viewBox="0 0 200 160" fill="none">
         <defs>
-          <linearGradient id="mRedLeft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
-          <linearGradient id="mRedMain" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff1e2d"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
+          <linearGradient id="mRedA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E50914"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+          <linearGradient id="mRedB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff1f2d"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>
         </defs>
-        <!-- Left vertical ribbon -->
-        <rect x="20" y="15" width="32" height="130" rx="4" fill="url(#mRedLeft)"/>
-        <!-- Right vertical ribbon -->
-        <rect x="148" y="15" width="32" height="130" rx="4" fill="url(#mRedLeft)"/>
-        <!-- Left-to-center diagonal -->
-        <polygon points="20,15 52,15 106,96 86,120" fill="url(#mRedMain)"/>
-        <!-- Right-to-center diagonal -->
-        <polygon points="148,15 180,15 114,120 94,96" fill="url(#mRedMain)"/>
+        <path class="nf-m-stroke s1" d="M36 145 L36 18" stroke="url(#mRedA)" stroke-width="26" stroke-linecap="round"/>
+        <path class="nf-m-stroke s2" d="M36 22 L100 112" stroke="url(#mRedB)" stroke-width="24" stroke-linecap="round"/>
+        <path class="nf-m-stroke s3" d="M164 22 L100 112" stroke="url(#mRedB)" stroke-width="24" stroke-linecap="round"/>
+        <path class="nf-m-stroke s4" d="M164 145 L164 18" stroke="url(#mRedA)" stroke-width="26" stroke-linecap="round"/>
       </svg>
       <div class="nf-brand-reveal">
         <div class="nf-title-en">MUNTADHAR TV</div>
@@ -379,8 +472,10 @@
       </div>
     </div>
   </div>
+  </div>
 
   <div class="wallpaper-layer" id="wallpaperLayer"></div>
+  <div class="anim-wp-layer" id="animWallpaperLayer"></div>
   <div class="wallpaper-vignette"></div>
 
   <!-- Ultra-Clean Home Screen -->
@@ -391,6 +486,7 @@
         <div class="top-clock" id="cornerClock">--:--</div>
         <div class="top-date" id="cornerDate">...</div>
       </div>
+      <div class="tv-inputs-bar inputs-style-pills" id="homeInputsTop"></div>
       <button class="settings-trigger tv-focus" id="btnOpenSettings" tabindex="0">⚙️ الإعدادات</button>
     </header>
 
@@ -411,6 +507,7 @@
       <div class="hero-sub-pill" id="heroSubPill">
         <span id="heroGreeting">مساء الخير</span><span>·</span><span id="heroHijri">...</span>
       </div>
+      <div class="countdown-pill" id="heroCountdownPill" style="display:none;"></div>
     </section>
 
     <!-- Bottom App Dock -->
@@ -422,6 +519,7 @@
           <span id="nextPrayerBadge">🕌 العشاء 06:42</span>
         </div>
       </div>
+      <div class="tv-inputs-bar inputs-style-pills" id="homeInputsDock" style="margin-bottom:4px;display:none;"></div>
       <div class="app-dock" id="appDock"></div>
     </section>
   </main>
@@ -450,6 +548,8 @@
       <button class="nav-pill tv-focus" data-tab="tabAllApps" tabindex="0">📱 كل التطبيقات</button>
       <button class="nav-pill tv-focus" data-tab="tabBgKiller" tabindex="0">🛑 إيقاف التطبيقات</button>
       <button class="nav-pill tv-focus" data-tab="tabPrayer" tabindex="0">🕌 صلاة الكوت</button>
+      <button class="nav-pill tv-focus" data-tab="tabCalendar" tabindex="0">📅 التقويم الهجري</button>
+      <button class="nav-pill tv-focus" data-tab="tabHolidays" tabindex="0">🇮🇶 العطل الرسمية</button>
       <button class="nav-pill tv-focus" data-tab="tabFamily" tabindex="0">🎲 لمة العائلة</button>
       <button class="nav-pill tv-focus" data-tab="tabSystem" tabindex="0">🔐 الصلاحيات والنظام</button>
     </nav>
@@ -473,12 +573,32 @@
             <div class="stat-big" id="storageFreeText">-- GB</div>
             <div class="progress-track"><div class="progress-fill" id="storageBar" style="width:0%;background:#f59e0b;"></div></div>
           </div>
+          <div class="stat-card">
+            <div class="stat-head"><span>🌡️ حرارة المعالج والسلاسة</span><span id="fpsLabel">60 FPS</span></div>
+            <div class="stat-big" id="cpuTempText">--°C</div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);" id="dailyWatchLabel">⏱️ وقت التشغيل اليوم: 0د</div>
+          </div>
         </div>
-        <div class="box" style="margin-top:14px;">
-          <div class="box-title">🧹 تنظيف الكاش والرامات الفعّال</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-            <span style="color:var(--text-secondary);font-size:0.9rem;">يحذف ملفات الكاش المؤقتة + يوقف العمليات الخلفية لتحرير الذاكرة فوراً (يتحدث العداد كل 1.5 ثانية).</span>
-            <button class="btn-action btn-primary tv-focus" id="btnCleanCacheAndRam" tabindex="0">🚀 تنظيف الكاش والرام الآن</button>
+
+        <div class="bento-grid" style="margin-top:14px;">
+          <div class="box">
+            <div class="box-title">🧹 تنظيف الكاش والرامات الفعّال</div>
+            <div style="color:var(--text-secondary);font-size:0.86rem;">يحذف الكاش + يوقف العمليات الخلفية لتحرير الذاكرة فوراً.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn-action btn-primary tv-focus" id="btnCleanCacheAndRam" tabindex="0">🚀 تنظيف الكاش والرام الآن</button>
+              <button class="chip tv-focus" id="btnToggleAutoClean" tabindex="0">🔄 تنظيف تلقائي: مفعّل</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">🌐 فحص سرعة الإنترنت الحقيقي (Ping & Mbps)</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:1.45rem;font-weight:900;color:var(--accent);" id="speedResultText">اضغط للفحص</div>
+                <div style="font-size:0.82rem;color:var(--text-secondary);" id="pingResultText">زمن الاستجابة (Ping): -- ms</div>
+              </div>
+              <button class="btn-action btn-primary tv-focus" id="btnRunSpeedTest" tabindex="0">📡 فحص السرعة الآن</button>
+            </div>
           </div>
         </div>
       </div>
@@ -496,6 +616,7 @@
               <button class="chip tv-focus" data-cstyle="vertical" tabindex="0">📏 العمودية الفخمة</button>
               <button class="chip tv-focus" data-cstyle="glass" tabindex="0">🪟 البطاقة الزجاجية</button>
               <button class="chip tv-focus" data-cstyle="classic" tabindex="0">🎬 الكلاسيكي</button>
+              <button class="chip tv-focus" data-cstyle="analog" tabindex="0">🕰️ التناظرية الملكية</button>
               <button class="chip tv-focus" data-cstyle="corner" tabindex="0">📌 الجانبي الهادئ</button>
             </div>
             <div class="box-title">2. ألوان الساعة والواجهة</div>
@@ -537,8 +658,46 @@
           </div>
         </div>
         <div class="box" style="margin-top:14px;">
+          <div class="box-title">4. عداد التنازل للمناسبات (يظهر على الشاشة الرئيسية)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button class="chip tv-focus" id="btnToggleCountdown" tabindex="0">⏳ العداد: مفعّل</button>
+            <button class="chip tv-focus countdown-preset" data-ctitle="رمضان المبارك" data-cdate="2027-02-08" tabindex="0">🌙 رمضان</button>
+            <button class="chip tv-focus countdown-preset" data-ctitle="عيد الفطر" data-cdate="2027-03-09" tabindex="0">🎉 عيد الفطر</button>
+            <button class="chip tv-focus countdown-preset" data-ctitle="عيد الأضحى" data-cdate="2027-05-16" tabindex="0">🐑 عيد الأضحى</button>
+            <input class="chip" id="customCountdownTitle" style="width:160px;text-align:start;background:rgba(0,0,0,0.35);" placeholder="اسم المناسبة..." />
+            <input class="chip" id="customCountdownDate" type="date" style="width:155px;background:rgba(0,0,0,0.35);" />
+            <button class="btn-action btn-primary tv-focus" id="btnSaveCountdown" tabindex="0">حفظ</button>
+          </div>
+        </div>
+
+        <div class="box" style="margin-top:14px;">
+          <div class="box-title">5. مداخل التلفاز (HDMI / AV) — اختر الشكل والمكان</div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+            <div class="chip-group" id="inputStyleChips">
+              <button class="chip tv-focus" data-istyle="pills" tabindex="0">💊 كبسولات عصرية</button>
+              <button class="chip tv-focus" data-istyle="cards" tabindex="0">💎 بطاقات مضيئة</button>
+              <button class="chip tv-focus" data-istyle="minimal" tabindex="0">▬ أزرار مدمجة</button>
+            </div>
+            <div class="chip-group" id="inputPlaceChips">
+              <button class="chip tv-focus" data-iplace="top" tabindex="0">⬆️ أعلى الشاشة</button>
+              <button class="chip tv-focus" data-iplace="dock" tabindex="0">⬇️ مع التطبيقات</button>
+              <button class="chip tv-focus" data-iplace="hidden" tabindex="0">🙈 داخل الإعدادات فقط</button>
+            </div>
+          </div>
+          <div class="tv-inputs-bar inputs-style-cards" id="settingsInputsBar" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="box" style="margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div class="box-title">4. الخلفيات عالية الدقة (15 خلفية مدمجة)</div>
+            <div class="box-title">6. الخلفيات المتحركة الخفيفة (بدون تحميل تلقائي — اختر وحمّل)</div>
+            <button class="chip tv-focus" id="btnDisableAnimWp" tabindex="0">⏹️ إيقاف الحركة (خلفية ثابتة)</button>
+          </div>
+          <div class="wp-grid" id="animWpGrid"></div>
+        </div>
+
+        <div class="box" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div class="box-title">7. الخلفيات الثابتة عالية الدقة (15 خلفية مدمجة)</div>
             <label class="chip tv-focus" tabindex="0" style="cursor:pointer;">📁 إضافة خلفية<input type="file" id="wpUploadInput" accept="image/*" style="display:none;" /></label>
           </div>
           <div class="wp-grid" id="wpGrid"></div>
@@ -557,6 +716,8 @@
               <button class="chip tv-focus" data-ss="aurora" tabindex="0">🌌 الشفق القطبي</button>
               <button class="chip tv-focus" data-ss="cosmos" tabindex="0">✨ سماء النجوم</button>
               <button class="chip tv-focus" data-ss="royal" tabindex="0">👑 القصر الملكي</button>
+              <button class="chip tv-focus" data-ss="analog" tabindex="0">🕰️ الساعة الملكية</button>
+              <button class="chip tv-focus" data-ss="artframe" tabindex="0">🏛️ الإطار الفني</button>
               <button class="chip tv-focus" data-ss="gallery" tabindex="0">🖼️ معرض الطبيعة</button>
               <button class="chip tv-focus" data-ss="dashboard" tabindex="0">🏠 لوحة البيت الذكية</button>
             </div>
@@ -586,13 +747,23 @@
         <div class="box" style="margin-bottom:14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div>
-              <div class="box-title">📖 تلاوة القرآن الكريم في شاشة الاستراحة (تحميل اختياري فقط)</div>
-              <div style="font-size:0.84rem;color:var(--text-secondary);">اختر وحمّل أي سورة تريدها (114 سورة متاحة).</div>
+              <div class="box-title">📖 تلاوة القرآن الكريم (اختر القارئ + شكل الآيات + حمّل السورة)</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);">114 سورة متاحة للتحميل الاختياري فقط بدون أي ثقل على الجهاز.</div>
             </div>
             <div class="chip-group" id="quranEnableChips">
               <button class="chip tv-focus" data-qenable="on" tabindex="0">🔊 تفعيل التلاوة</button>
               <button class="chip tv-focus" data-qenable="off" tabindex="0">🔇 إيقاف</button>
             </div>
+          </div>
+          <div style="font-size:0.84rem;font-weight:900;color:var(--accent);margin-top:4px;">🎙️ اختر القارئ (تلاوات للنوم، مجود، ومرتل):</div>
+          <div class="chip-group" id="reciterChips"></div>
+          <div style="font-size:0.84rem;font-weight:900;color:var(--accent);margin-top:4px;">✒️ شكل كتابة الآيات في شاشة الاستراحة:</div>
+          <div class="chip-group" id="quranStyleChips">
+            <button class="chip tv-focus" data-qstyle="royal-box" tabindex="0">👑 إطار ملكي</button>
+            <button class="chip tv-focus" data-qstyle="floating-clean" tabindex="0">✨ عائم بدون إطار</button>
+            <button class="chip tv-focus" data-qstyle="calligraphy-scroll" tabindex="0">📜 مخطوطة أميري</button>
+            <button class="chip tv-focus" data-qstyle="neon-verse" tabindex="0">💎 مضيء</button>
+            <button class="chip tv-focus" data-qstyle="minimal-banner" tabindex="0">▬ شريط هادئ</button>
           </div>
           <input class="chip" id="surahSearchInput" style="width:100%;text-align:start;background:rgba(0,0,0,0.35);" placeholder="🔍 ابحث عن اسم السورة..." />
         </div>
@@ -636,6 +807,32 @@
         </div>
       </div>
 
+
+      <!-- TAB: التقويم الهجري والميلادي -->
+      <div class="tab-pane" id="tabCalendar" style="display:none;">
+        <div class="box">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div class="box-title" id="calMonthTitle">📅 التقويم الهجري والميلادي</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="font-size:0.8rem;color:#facc15;font-weight:800;">🟡 الأيام البيض (13-14-15 هـ)</span>
+              <button class="chip tv-focus" id="btnCalPrev" tabindex="0">◀ السابق</button>
+              <button class="chip tv-focus" id="btnCalToday" tabindex="0">اليوم</button>
+              <button class="chip tv-focus" id="btnCalNext" tabindex="0">التالي ▶</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB: العطل الرسمية في العراق -->
+      <div class="tab-pane" id="tabHolidays" style="display:none;">
+        <div class="box" style="margin-bottom:12px;">
+          <div class="box-title">🇮🇶 العطل الرسمية والمصوت عليها في العراق (قانون رقم 12 لسنة 2024)</div>
+          <div style="font-size:0.84rem;color:var(--text-secondary);">تشمل عطلة الجمعة والسبت أسبوعياً، مع حساب أقرب تاريخ ميلادي واليوم الذي تصادفه كل عطلة تلقائياً (العطل الدينية تعتمد الرؤية الشرعية).</div>
+        </div>
+        <div id="holidaysList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;"></div>
+      </div>
+
       <!-- TAB 8: لمة العائلة -->
       <div class="tab-pane" id="tabFamily" style="display:none;">
         <div class="chip-group" id="gamesTabs" style="margin-bottom:12px;">
@@ -655,6 +852,16 @@
             <button class="chip tv-focus" id="btnRefreshPerms" tabindex="0">🔄 تحديث الحالة</button>
           </div>
           <div id="settingsPermsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div class="box" style="margin-bottom:14px;">
+          <div class="box-title">💾 النسخ الاحتياطي واستعادة الإعدادات</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <span style="color:var(--text-secondary);font-size:0.86rem;">احفظ ترتيبك وألوانك وملاحظاتك بملف واحد حتى ما تضيع عند التحديث أو الفورمات.</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-action btn-primary tv-focus" id="btnExportBackup" tabindex="0">💾 حفظ نسخة احتياطية</button>
+              <button class="btn-action tv-focus" id="btnImportBackup" tabindex="0">📥 استعادة النسخة</button>
+            </div>
+          </div>
         </div>
         <div class="box">
           <div class="box-title">🚪 وضع النظام والخروج</div>
@@ -724,7 +931,7 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = 'muntadhar_tv_v6_state';
+  const STORAGE_KEY = 'muntadhar_tv_v8_state';
   const WIZARD_KEY = 'muntadhar_perm_wizard_v6';
 
   const WALLPAPERS = [
@@ -822,7 +1029,125 @@
   let downloadedSurahIds = new Set();
   let activeSurahData = null;
   let quranIdx = 0, quranTimer = null, idleTimer = null, monitorTimer = null, galleryTimer = null;
+
+  const RECITERS = [
+    { id: 'ar.alafasy', name: 'مشاري العفاسي (متوازن)' },
+    { id: 'ar.mahermuaiqly', name: 'ماهر المعيقلي (هادئ للنوم 🌙)' },
+    { id: 'ar.minshawi', name: 'المنشاوي (مريح للنوم 🌙)' },
+    { id: 'ar.husarymujawwad', name: 'الحصري (مجود فخم 🎙️)' },
+    { id: 'ar.husary', name: 'الحصري (مرتل متقن)' },
+    { id: 'ar.abdulbasitmurattal', name: 'عبد الباسط (روحاني)' },
+    { id: 'ar.shaatree', name: 'أبو بكر الشاطري (خاشع)' }
+  ];
+
+  const ANIM_WALLPAPERS = [
+    { id: 'aurora-flow', name: '🌌 شفق قطبي متحرك', bg: 'linear-gradient(135deg,#042f2e,#0f172a)' },
+    { id: 'ocean-waves', name: '🌊 أمواج المحيط', bg: 'linear-gradient(135deg,#0c4a6e,#020617)' },
+    { id: 'starlight', name: '✨ نجوم المجرة', bg: 'linear-gradient(135deg,#1e1b4b,#09090b)' },
+    { id: 'fireplace', name: '🔥 مدفأة دافئة', bg: 'linear-gradient(135deg,#450a0a,#1c1917)' },
+    { id: 'rain-night', name: '🌧️ مطر الليل الهادئ', bg: 'linear-gradient(135deg,#0f172a,#1e293b)' },
+    { id: 'sunset-clouds', name: '🌅 سحب الغروب', bg: 'linear-gradient(135deg,#431407,#31102f)' },
+    { id: 'cyber-neon', name: '⚡ أضواء سينمائية', bg: 'linear-gradient(135deg,#3b0764,#083344)' },
+    { id: 'jasmine-breeze', name: '🌿 نسيم الياسمين', bg: 'linear-gradient(135deg,#064e3b,#1c1917)' }
+  ];
+
+  let tvInputsList = [
+    { id: 'hdmi1', label: 'HDMI 1', isFallback: true },
+    { id: 'hdmi2', label: 'HDMI 2', isFallback: true },
+    { id: 'hdmi3', label: 'HDMI 3', isFallback: true },
+    { id: 'av', label: 'AV', isFallback: true }
+  ];
+
+  function loadAndRenderTvInputs() {
+    if (window.AndroidTVBridge?.getTvInputs) {
+      try {
+        const parsed = JSON.parse(window.AndroidTVBridge.getTvInputs());
+        if (Array.isArray(parsed) && parsed.length) tvInputsList = parsed;
+      } catch (e) {}
+    }
+    const cls = `tv-inputs-bar inputs-style-${state.inputStyle || 'pills'}`;
+    const topEl = document.getElementById('homeInputsTop');
+    const dockEl = document.getElementById('homeInputsDock');
+    const setEl = document.getElementById('settingsInputsBar');
+
+    const fill = (container) => {
+      if (!container) return;
+      container.innerHTML = '';
+      tvInputsList.forEach(inp => {
+        const b = document.createElement('button');
+        b.className = 'tv-input-btn tv-focus';
+        b.tabIndex = 0;
+        b.innerHTML = `🔌 ${escapeHtml(inp.label)}`;
+        b.addEventListener('click', () => {
+          playUISound('click');
+          if (window.AndroidTVBridge?.switchTvInput) {
+            window.AndroidTVBridge.switchTvInput(inp.id, inp.label);
+            showToast(`جاري التحويل إلى ${inp.label}...`);
+          } else showToast(`محاكاة التحويل إلى ${inp.label}`);
+        });
+        container.appendChild(b);
+      });
+    };
+
+    if (topEl) { topEl.className = cls; topEl.style.display = state.inputPlace === 'top' ? 'flex' : 'none'; fill(topEl); }
+    if (dockEl) { dockEl.className = cls; dockEl.style.display = state.inputPlace === 'dock' ? 'flex' : 'none'; fill(dockEl); }
+    if (setEl) { setEl.className = `tv-inputs-bar inputs-style-${state.inputStyle || 'pills'}`; fill(setEl); }
+  }
+
+  function renderAnimWallpapersGrid() {
+    const grid = document.getElementById('animWpGrid');
+    if (!grid) return;
+    preserveFocus(grid, () => {
+      grid.innerHTML = '';
+      const dl = state.downloadedAnimWps || [];
+      ANIM_WALLPAPERS.forEach(aw => {
+        const isDl = dl.includes(aw.id);
+        const isActive = state.animWp === aw.id;
+        const btn = document.createElement('button');
+        btn.className = `wp-thumb tv-focus ${isActive ? 'active' : ''}`;
+        btn.tabIndex = 0; btn.setAttribute('data-fkey', `awp-${aw.id}`);
+        btn.style.background = aw.bg;
+        btn.innerHTML = `<div style="text-align:center;"><div>${aw.name}</div><div style="font-size:0.68rem;color:${isActive?'#34d399':isDl?'#fde68a':'#cbd5e1'};">${isActive?'✓ مفعّلة':isDl?'جاهزة (تفعيل)':'⬇️ تحميل مجاني'}</div></div>`;
+        btn.addEventListener('click', () => {
+          playUISound('click');
+          if (!isDl) {
+            state.downloadedAnimWps = [...dl, aw.id];
+            showToast(`تم تحميل ${aw.name} وتفعيلها!`);
+          } else {
+            showToast(`تم تفعيل ${aw.name}`);
+          }
+          state.animWp = aw.id;
+          saveState(); applyAppearance(); renderAnimWallpapersGrid();
+        });
+        grid.appendChild(btn);
+      });
+    });
+  }
+
+  function renderReciterChips() {
+    const box = document.getElementById('reciterChips');
+    if (!box) return;
+    box.innerHTML = '';
+    RECITERS.forEach(r => {
+      const b = document.createElement('button');
+      b.className = `chip tv-focus ${state.reciter === r.id ? 'active' : ''}`;
+      b.tabIndex = 0;
+      b.textContent = r.name;
+      b.addEventListener('click', () => {
+        playUISound('click');
+        state.reciter = r.id;
+        activeSurahData = null;
+        saveState();
+        renderReciterChips();
+        refreshDownloadedSurahIds().then(renderQuranTab);
+        showToast(`تم اختيار القارئ: ${r.name}`);
+      });
+      box.appendChild(b);
+    });
+  }
+
   let galleryIdx = 0, activeSettingsTab = 'tabMonitor', lastAdhanKey = '', activeGame = 'salfa', audioCtx = null;
+  let fpsRaf = null, fpsFrames = 0, fpsLast = 0, calMonthOffset = 0, hiddenAtMs = 0;
 
   function loadState() {
     try { const r = localStorage.getItem(STORAGE_KEY); if (r) return Object.assign({}, DEFAULT_STATE, JSON.parse(r)); } catch (e) {}
@@ -966,6 +1291,184 @@
     } catch (e) {}
   }
 
+
+  function buildAnalogSvg(cls) {
+    let ticks = '';
+    for (let i = 0; i < 12; i++) {
+      const len = i % 3 === 0 ? 14 : 7, w = i % 3 === 0 ? 3.5 : 2;
+      ticks += `<line x1="100" y1="12" x2="100" y2="${12 + len}" stroke="${i % 3 === 0 ? '#fde68a' : 'rgba(255,255,255,0.55)'}" stroke-width="${w}" stroke-linecap="round" transform="rotate(${i * 30} 100 100)"/>`;
+    }
+    return `<svg class="${cls}" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="94" fill="rgba(10,14,26,0.72)" stroke="#f59e0b" stroke-width="3"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(253,230,138,0.22)" stroke-width="1"/>
+      ${ticks}
+      <line class="analog-h" x1="100" y1="100" x2="100" y2="52" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+      <line class="analog-m" x1="100" y1="100" x2="100" y2="34" stroke="#fde68a" stroke-width="3.8" stroke-linecap="round"/>
+      <line class="analog-s" x1="100" y1="112" x2="100" y2="24" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="6" fill="#f59e0b"/>
+    </svg>`;
+  }
+
+  function updateCountdownUI() {
+    const pill = document.getElementById('heroCountdownPill');
+    if (!state.showCountdown || !state.countdownDate) { pill.style.display = 'none'; return; }
+    const target = new Date(state.countdownDate + 'T00:00:00');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((target - today) / 86400000);
+    if (isNaN(diffDays) || diffDays < 0) { pill.style.display = 'none'; return; }
+    pill.style.display = 'inline-flex';
+    pill.textContent = diffDays === 0 ? `🎉 اليوم ${state.countdownTitle}!` : `⏳ باقي ${diffDays} يوم على ${state.countdownTitle}`;
+  }
+
+  function getTodayKey() { return new Date().toISOString().slice(0, 10); }
+  function getDailyWatchMins() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('muntadhar_screentime_v7') || '{}');
+      return raw.date === getTodayKey() ? (raw.mins || 0) : 0;
+    } catch (e) { return 0; }
+  }
+  function tickDailyWatch() {
+    const today = getTodayKey();
+    let mins = getDailyWatchMins() + 1;
+    localStorage.setItem('muntadhar_screentime_v7', JSON.stringify({ date: today, mins }));
+    if (mins === 180) showToast('👁️ تنبيه راحة العين: الشاشة تعمل منذ 3 ساعات متواصلة');
+  }
+  function formatWatchMins(m) {
+    const h = Math.floor(m / 60), r = m % 60;
+    return h > 0 ? `${h}س ${r}د` : `${r} دقيقة`;
+  }
+
+  function getHijriParts(date) {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+      const parts = fmt.formatToParts(date);
+      const d = Number(parts.find(p => p.type === 'day')?.value || 1);
+      const m = Number(parts.find(p => p.type === 'month')?.value || 1);
+      const y = Number(parts.find(p => p.type === 'year')?.value || 1448);
+      const mName = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { month: 'long' }).format(date);
+      return { d, m, y, mName };
+    } catch (e) { return { d: 1, m: 1, y: 1448, mName: '' }; }
+  }
+
+  function renderCalendarTab() {
+    const base = new Date();
+    const viewDate = new Date(base.getFullYear(), base.getMonth() + calMonthOffset, 1);
+    const year = viewDate.getFullYear(), month = viewDate.getMonth();
+    const gTitle = viewDate.toLocaleDateString('ar-IQ', { month: 'long', year: 'numeric' });
+    const hMid = getHijriParts(new Date(year, month, 15));
+    document.getElementById('calMonthTitle').textContent = `📅 ${gTitle} · (${hMid.mName} ${hMid.y} هـ)`;
+
+    const grid = document.getElementById('calGrid');
+    const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    let out = days.map(d => `<div class="cal-head">${d}</div>`).join('');
+    const firstDow = viewDate.getDay();
+    for (let i = 0; i < firstDow; i++) out += `<div></div>`;
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    const now = new Date();
+    for (let day = 1; day <= totalDays; day++) {
+      const dt = new Date(year, month, day);
+      const hp = getHijriParts(dt);
+      const isToday = dt.toDateString() === now.toDateString();
+      const isWhite = hp.d === 13 || hp.d === 14 || hp.d === 15;
+      out += `<div class="cal-cell ${isToday ? 'today' : ''} ${isWhite ? 'white-day' : ''}">
+        <div class="cal-g">${day}</div>
+        <div class="cal-h">${hp.d} ${hp.mName}</div>
+      </div>`;
+    }
+    grid.innerHTML = out;
+  }
+
+  function findNextHijriGregorian(hMonth, hDay) {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    for (let i = 0; i < 370; i++) {
+      const dt = new Date(start.getTime() + i * 86400000);
+      const hp = getHijriParts(dt);
+      if (hp.m === hMonth && hp.d === hDay) return dt;
+    }
+    return null;
+  }
+
+  function findNextGregorian(gMonth, gDay) {
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    let dt = new Date(now.getFullYear(), gMonth - 1, gDay);
+    if (dt < now) dt = new Date(now.getFullYear() + 1, gMonth - 1, gDay);
+    return dt;
+  }
+
+  function renderHolidaysTab() {
+    const fixed = [
+      { title: 'رأس السنة الميلادية', type: 'عامة (قانون 12)', dateLabel: '1 كانون الثاني', dt: findNextGregorian(1, 1) },
+      { title: 'عيد الجيش العراقي', type: 'عامة (قانون 12)', dateLabel: '6 كانون الثاني', dt: findNextGregorian(1, 6) },
+      { title: 'ذكرى حلبجة وجرائم البعث', type: 'عامة (قانون 12)', dateLabel: '16 آذار', dt: findNextGregorian(3, 16) },
+      { title: 'عيد نوروز', type: 'عامة (قانون 12)', dateLabel: '21 آذار', dt: findNextGregorian(3, 21) },
+      { title: 'عيد العمال العالمي', type: 'عامة (قانون 12)', dateLabel: '1 أيار', dt: findNextGregorian(5, 1) },
+      { title: 'يوم النصر (بقرار حكومي)', type: 'قرار مجلس الوزراء', dateLabel: '10 كانون الأول', dt: findNextGregorian(12, 10) },
+      { title: 'عيد الميلاد المجيد', type: 'خاصة / قرار حكومي', dateLabel: '25 كانون الأول', dt: findNextGregorian(12, 25) }
+    ];
+    const hijriList = [
+      { title: 'رأس السنة الهجرية', type: 'عامة (قانون 12)', dateLabel: '1 محرم', dt: findNextHijriGregorian(1, 1) },
+      { title: 'يوم عاشوراء (استشهاد الإمام الحسين ع)', type: 'عامة (قانون 12)', dateLabel: '10 محرم', dt: findNextHijriGregorian(1, 10) },
+      { title: 'المولد النبوي الشريف', type: 'عامة (قانون 12)', dateLabel: '12 ربيع الأول', dt: findNextHijriGregorian(3, 12) },
+      { title: 'عيد الفطر المبارك (3 أيام)', type: 'عامة (قانون 12)', dateLabel: '1 - 3 شوال', dt: findNextHijriGregorian(10, 1) },
+      { title: 'عيد الأضحى المبارك (4 أيام)', type: 'عامة (قانون 12)', dateLabel: '10 - 13 ذي الحجة', dt: findNextHijriGregorian(12, 10) },
+      { title: 'عيد الغدير الأغر', type: 'عامة (قانون 12)', dateLabel: '18 ذي الحجة', dt: findNextHijriGregorian(12, 18) }
+    ];
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const all = [...fixed, ...hijriList].sort((a, b) => (a.dt || 0) - (b.dt || 0));
+    const list = document.getElementById('holidaysList');
+    list.innerHTML = `<div class="holiday-row" style="grid-column:1/-1;border-color:var(--accent);">
+      <div><div style="font-weight:900;">🗓️ العطلة الأسبوعية الرسمية</div><div style="font-size:0.8rem;color:var(--text-secondary);">الجمعة والسبت من كل أسبوع</div></div>
+      <span style="color:var(--accent);font-weight:900;">أسبوعية</span>
+    </div>`;
+    all.forEach(h => {
+      const diff = h.dt ? Math.round((h.dt - now) / 86400000) : null;
+      const gStr = h.dt ? h.dt.toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'حسب الرؤية';
+      const row = document.createElement('div');
+      row.className = `holiday-row ${diff !== null && diff <= 30 ? 'upcoming' : ''}`;
+      row.innerHTML = `<div>
+        <div style="font-weight:900;font-size:0.95rem;">${h.title}</div>
+        <div style="font-size:0.78rem;color:var(--text-secondary);">${h.dateLabel} · ${h.type}</div>
+        <div style="font-size:0.82rem;color:#fde68a;font-weight:800;margin-top:3px;">📆 تصادف: ${gStr}</div>
+      </div>
+      <div style="text-align:end;font-weight:900;color:${diff !== null && diff <= 30 ? '#34d399' : 'var(--accent)'};">
+        ${diff === 0 ? 'اليوم!' : diff !== null ? `بعد ${diff} يوم` : '--'}
+      </div>`;
+      list.appendChild(row);
+    });
+  }
+
+  function startFpsMeter() {
+    stopFpsMeter();
+    fpsFrames = 0; fpsLast = performance.now();
+    const loop = (t) => {
+      fpsFrames++;
+      if (t - fpsLast >= 1000) {
+        const fps = Math.min(60, Math.round((fpsFrames * 1000) / (t - fpsLast)));
+        const lbl = document.getElementById('fpsLabel');
+        if (lbl) lbl.textContent = `${fps} FPS`;
+        fpsFrames = 0; fpsLast = t;
+      }
+      fpsRaf = requestAnimationFrame(loop);
+    };
+    fpsRaf = requestAnimationFrame(loop);
+  }
+  function stopFpsMeter() { if (fpsRaf) { cancelAnimationFrame(fpsRaf); fpsRaf = null; } }
+
+  window.onSpeedTestResult = function (jsonStr) {
+    try {
+      const res = JSON.parse(jsonStr);
+      const btn = document.getElementById('btnRunSpeedTest');
+      if (btn) btn.disabled = false;
+      if (res.ok) {
+        document.getElementById('speedResultText').textContent = `${res.mbps} Mbps`;
+        document.getElementById('pingResultText').textContent = `زمن الاستجابة (Ping): ${res.pingMs} ms`;
+      } else {
+        document.getElementById('speedResultText').textContent = 'تعذر الفحص';
+        document.getElementById('pingResultText').textContent = 'تحقق من اتصال الإنترنت';
+      }
+    } catch (e) {}
+  };
+
   /* ==================== CLOCK & DATE ==================== */
   function updateClock() {
     const now = new Date(), h24 = now.getHours(), m = String(now.getMinutes()).padStart(2, '0');
@@ -985,7 +1488,9 @@
     document.getElementById('heroHijri').textContent = hijri || 'الكوت، واسط';
 
     const heroTimeEl = document.getElementById('heroTime');
-    if (state.clockStyle === 'flip') {
+    if (state.clockStyle === 'analog') {
+      if (!heroTimeEl.querySelector('.analog-wrap')) heroTimeEl.innerHTML = buildAnalogSvg('analog-wrap');
+    } else if (state.clockStyle === 'flip') {
       heroTimeEl.innerHTML = `<span class="flip-card">${hStr}</span><span class="flip-colon">:</span><span class="flip-card">${m}</span>`;
     } else if (state.clockStyle === 'vertical') {
       heroTimeEl.innerHTML = `<div>${hStr}</div><div class="v-min">${m}</div>`;
@@ -996,15 +1501,24 @@
     }
 
     const ssTimeEl = document.getElementById('ssTime');
-    if (state.ssStyle === 'cosmos') {
+    if (state.ssStyle === 'analog') {
+      if (!ssTimeEl.querySelector('.ss-analog-wrap')) ssTimeEl.innerHTML = buildAnalogSvg('ss-analog-wrap');
+    } else if (state.ssStyle === 'cosmos') {
       ssTimeEl.innerHTML = `<div>${hStr}</div><div style="color:#a5b4fc;">${m}</div>`;
     } else if (state.ssStyle === 'mountain' || state.ssStyle === 'desert') {
       ssTimeEl.textContent = timeStr;
     } else {
       ssTimeEl.textContent = timeStr + suffix;
     }
+
+    const sDeg = now.getSeconds() * 6, mDeg = now.getMinutes() * 6 + sDeg / 60, hDeg = ((now.getHours() % 12) * 30) + (now.getMinutes() * 0.5);
+    document.querySelectorAll('.analog-h').forEach(el => el.setAttribute('transform', `rotate(${hDeg} 100 100)`));
+    document.querySelectorAll('.analog-m').forEach(el => el.setAttribute('transform', `rotate(${mDeg} 100 100)`));
+    document.querySelectorAll('.analog-s').forEach(el => el.setAttribute('transform', `rotate(${sDeg} 100 100)`));
+
     document.getElementById('ssDate').textContent = greg;
     document.getElementById('ssHijri').textContent = hijri || greg;
+    updateCountdownUI();
 
     const nextP = getNextPrayer();
     const nextStr = `${nextP.name} ${format12(nextP.time24)}`;
@@ -1055,21 +1569,23 @@
   /* ==================== SETTINGS TABS ==================== */
   function openSettings(tabId = 'tabMonitor') { document.getElementById('settingsScreen').classList.add('open'); switchSettingsTab(tabId); }
   function closeSettings() {
-    clearInterval(monitorTimer);
+    clearInterval(monitorTimer); stopFpsMeter();
     document.getElementById('settingsScreen').classList.remove('open');
     document.querySelector('#appDock .tv-focus')?.focus();
   }
   function switchSettingsTab(tabId) {
-    activeSettingsTab = tabId; clearInterval(monitorTimer);
+    activeSettingsTab = tabId; clearInterval(monitorTimer); stopFpsMeter();
     document.querySelectorAll('.tab-pane').forEach(p => p.style.display = p.id === tabId ? 'block' : 'none');
     document.querySelectorAll('#settingsNavPills .nav-pill').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
-    if (tabId === 'tabMonitor') { updateMonitorStats(); monitorTimer = setInterval(updateMonitorStats, 1500); }
-    if (tabId === 'tabAppearance') renderWallpapersGrid();
+    if (tabId === 'tabMonitor') { updateMonitorStats(); startFpsMeter(); monitorTimer = setInterval(updateMonitorStats, 1500); }
+    if (tabId === 'tabAppearance') { renderWallpapersGrid(); renderAnimWallpapersGrid(); loadAndRenderTvInputs(); }
     if (tabId === 'tabScreensaver') renderNotes();
-    if (tabId === 'tabQuran') renderQuranTab();
+    if (tabId === 'tabQuran') { renderReciterChips(); renderQuranTab(); }
     if (tabId === 'tabAllApps') renderAllAppsTab();
     if (tabId === 'tabBgKiller') renderBgKillerTab();
     if (tabId === 'tabPrayer') renderPrayerTab();
+    if (tabId === 'tabCalendar') renderCalendarTab();
+    if (tabId === 'tabHolidays') renderHolidaysTab();
     if (tabId === 'tabFamily') renderGameStage();
     if (tabId === 'tabSystem') renderPermissionsList('settingsPermsList');
   }
@@ -1086,6 +1602,9 @@
     document.getElementById('storageFreeText').textContent = `${stats.storageFreeGb} GB`;
     document.getElementById('storageBar').style.width = `${stats.storageUsedPct}%`;
     document.getElementById('storageDetailText').textContent = `متاح من ${stats.storageTotalGb} GB`;
+    const estTemp = Math.round(36 + (stats.cpuPct || 15) * 0.24);
+    document.getElementById('cpuTempText').textContent = (stats.cpuTempC && stats.cpuTempC > 0) ? `${stats.cpuTempC}°C` : `${estTemp}°C (تقديري)`;
+    document.getElementById('dailyWatchLabel').textContent = `⏱️ وقت التشغيل اليوم: ${formatWatchMins(getDailyWatchMins())}`;
   }
 
   function renderWallpapersGrid() {
@@ -1400,6 +1919,13 @@
     const wp = WALLPAPERS.find(w => w.id === state.bgMode) || WALLPAPERS[0];
     const wpUrl = (state.bgMode === 'custom' && state.customWp) ? state.customWp : wp.url;
     document.getElementById('wallpaperLayer').style.backgroundImage = `url('${wpUrl}')`;
+    const animEl = document.getElementById('animWallpaperLayer');
+    if (animEl) {
+      if (state.animWp) { animEl.className = `anim-wp-layer active anim-${state.animWp}`; }
+      else { animEl.className = 'anim-wp-layer'; }
+    }
+    const ssQ = document.getElementById('ssQuranBox');
+    if (ssQ) { ssQ.className = `ss-quran-pill qstyle-${state.quranStyle || 'royal-box'}`; }
 
     const isCorner = state.clockStyle === 'corner';
     document.getElementById('topCornerClock').classList.toggle('active', isCorner);
@@ -1416,6 +1942,16 @@
     document.querySelectorAll('#idleChips .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.idle) === state.idleSec));
     document.querySelectorAll('#adhanToggleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.adhan === state.adhanAlert));
     document.querySelectorAll('#quranEnableChips .chip').forEach(c => c.classList.toggle('active', c.dataset.qenable === state.quranEnabled));
+    document.querySelectorAll('#quranStyleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.qstyle === (state.quranStyle || 'royal-box')));
+    document.querySelectorAll('#inputStyleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.istyle === (state.inputStyle || 'pills')));
+    document.querySelectorAll('#inputPlaceChips .chip').forEach(c => c.classList.toggle('active', c.dataset.iplace === (state.inputPlace || 'top')));
+    const acBtn = document.getElementById('btnToggleAutoClean');
+    if (acBtn) { acBtn.textContent = `🔄 تنظيف تلقائي: ${state.autoClean ? 'مفعّل' : 'متوقف'}`; acBtn.classList.toggle('active', !!state.autoClean); }
+    const cdBtn = document.getElementById('btnToggleCountdown');
+    if (cdBtn) { cdBtn.textContent = `⏳ العداد: ${state.showCountdown ? 'مفعّل' : 'مخفي'}`; cdBtn.classList.toggle('active', !!state.showCountdown); }
+    const cdT = document.getElementById('customCountdownTitle'), cdD = document.getElementById('customCountdownDate');
+    if (cdT && !cdT.value) cdT.value = state.countdownTitle || '';
+    if (cdD && !cdD.value) cdD.value = state.countdownDate || '';
   }
 
   function bindEvents() {
@@ -1455,6 +1991,77 @@
     document.getElementById('surahSearchInput').addEventListener('input', renderQuranTab);
     document.getElementById('btnTestAdhan').addEventListener('click', () => playAdhanChime('تجريبي'));
     document.getElementById('btnRefreshPerms').addEventListener('click', () => { playUISound('click'); renderPermissionsList('settingsPermsList'); });
+
+    document.getElementById('btnToggleAutoClean').addEventListener('click', () => {
+      playUISound('click'); state.autoClean = !state.autoClean; saveState(); applyAppearance();
+      showToast(state.autoClean ? 'تم تفعيل التنظيف التلقائي بالخلفية' : 'تم إيقاف التنظيف التلقائي');
+    });
+    document.getElementById('btnRunSpeedTest').addEventListener('click', () => {
+      playUISound('click');
+      const btn = document.getElementById('btnRunSpeedTest');
+      btn.disabled = true;
+      document.getElementById('speedResultText').textContent = 'جاري الفحص...';
+      document.getElementById('pingResultText').textContent = 'جاري قياس زمن الاستجابة...';
+      if (window.AndroidTVBridge?.testNetworkSpeed) {
+        window.AndroidTVBridge.testNetworkSpeed();
+      } else {
+        setTimeout(() => window.onSpeedTestResult(JSON.stringify({ ok: true, pingMs: 24, mbps: '42.5' })), 900);
+      }
+    });
+    document.getElementById('btnToggleCountdown').addEventListener('click', () => {
+      playUISound('click'); state.showCountdown = !state.showCountdown; saveState(); applyAppearance(); updateCountdownUI();
+    });
+    document.querySelectorAll('.countdown-preset').forEach(b => b.addEventListener('click', () => {
+      playUISound('click'); state.countdownTitle = b.dataset.ctitle; state.countdownDate = b.dataset.cdate;
+      document.getElementById('customCountdownTitle').value = state.countdownTitle;
+      document.getElementById('customCountdownDate').value = state.countdownDate;
+      saveState(); updateCountdownUI(); showToast(`تم ضبط العداد: ${state.countdownTitle}`);
+    }));
+    document.getElementById('btnSaveCountdown').addEventListener('click', () => {
+      playUISound('click');
+      const t = document.getElementById('customCountdownTitle').value.trim();
+      const d = document.getElementById('customCountdownDate').value;
+      if (!t || !d) return showToast('اكتب اسم المناسبة واختر التاريخ');
+      state.countdownTitle = t; state.countdownDate = d; state.showCountdown = true;
+      saveState(); applyAppearance(); updateCountdownUI(); showToast('تم حفظ عداد المناسبة');
+    });
+    document.getElementById('btnCalPrev').addEventListener('click', () => { playUISound('click'); calMonthOffset--; renderCalendarTab(); });
+    document.getElementById('btnCalToday').addEventListener('click', () => { playUISound('click'); calMonthOffset = 0; renderCalendarTab(); });
+    document.getElementById('btnCalNext').addEventListener('click', () => { playUISound('click'); calMonthOffset++; renderCalendarTab(); });
+
+    document.getElementById('btnExportBackup').addEventListener('click', () => {
+      playUISound('click');
+      const payload = JSON.stringify(state);
+      if (window.AndroidTVBridge?.exportBackup) {
+        showToast(window.AndroidTVBridge.exportBackup(payload));
+      } else {
+        localStorage.setItem('muntadhar_backup_fallback', payload);
+        showToast('تم حفظ نسخة احتياطية محلياً');
+      }
+    });
+    document.getElementById('btnImportBackup').addEventListener('click', () => {
+      playUISound('click');
+      let raw = '';
+      if (window.AndroidTVBridge?.importBackup) raw = window.AndroidTVBridge.importBackup();
+      else raw = localStorage.getItem('muntadhar_backup_fallback') || '';
+      if (!raw || !raw.startsWith('{')) return showToast('لا توجد نسخة احتياطية محفوظة');
+      try {
+        state = { ...defaultState, ...JSON.parse(raw) };
+        saveState(); applyAppearance(); renderDock();
+        showToast('تمت استعادة الإعدادات بنجاح!');
+      } catch (e) { showToast('ملف النسخة الاحتياطية غير صالح'); }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hiddenAtMs = Date.now(); document.getElementById('animWallpaperLayer')?.classList.add('paused'); }
+      else { document.getElementById('animWallpaperLayer')?.classList.remove('paused'); if (state.autoClean && hiddenAtMs > 0 && (Date.now() - hiddenAtMs) > 180000) {
+        hiddenAtMs = 0;
+        const targets = state.killTargets.length ? state.killTargets : allTvApps.map(a => a.pkg);
+        if (window.AndroidTVBridge?.cleanSystemCache) window.AndroidTVBridge.cleanSystemCache(JSON.stringify(targets));
+      }
+      }
+    });
+
     document.getElementById('btnExitToGoogleTV').addEventListener('click', () => { playUISound('click'); window.AndroidTVBridge?.exitToGoogleTV(); });
 
     document.getElementById('btnWizardRefresh').addEventListener('click', () => { playUISound('click'); renderPermissionsList('wizardPermsList'); });
@@ -1479,6 +2086,16 @@
     bindChips('#idleChips .chip', 'idleSec', 'idle', true);
     bindChips('#adhanToggleChips .chip', 'adhanAlert', 'adhan');
     bindChips('#quranEnableChips .chip', 'quranEnabled', 'qenable');
+
+    bindChips('#quranStyleChips .chip', 'quranStyle', 'qstyle');
+    bindChips('#inputStyleChips .chip', 'inputStyle', 'istyle');
+    bindChips('#inputPlaceChips .chip', 'inputPlace', 'iplace');
+    document.querySelectorAll('#inputStyleChips .chip, #inputPlaceChips .chip').forEach(b => b.addEventListener('click', loadAndRenderTvInputs));
+    document.getElementById('btnDisableAnimWp').addEventListener('click', () => {
+      playUISound('click'); state.animWp = ''; saveState(); applyAppearance(); renderAnimWallpapersGrid();
+      showToast('تم إيقاف الخلفية المتحركة');
+    });
+
 
     document.querySelectorAll('#gamesTabs .chip').forEach(b => b.addEventListener('click', () => {
       playUISound('click'); document.querySelectorAll('#gamesTabs .chip').forEach(x => x.classList.remove('active'));
@@ -1532,11 +2149,13 @@
     applyAppearance();
     bindEvents();
     loadInstalledApps();
+    loadAndRenderTvInputs();
     refreshDownloadedSurahIds();
     updateClock();
     setInterval(updateClock, 1000);
     fetchKutData();
     setInterval(fetchKutData, 1800000);
+    setInterval(tickDailyWatch, 60000);
     playIntroChord();
 
     setTimeout(() => {
@@ -1549,7 +2168,7 @@
       } else {
         document.querySelector('#appDock .tv-focus')?.focus();
       }
-    }, 2800);
+    }, 3100);
   }
 
   bootApp();
