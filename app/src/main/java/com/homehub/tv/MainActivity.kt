@@ -382,13 +382,20 @@ class MainActivity : AppCompatActivity() {
         fun cleanSystemCache(jsonPackages: String): String {
             var killed = 0
             var freedBytes = 0L
+            var ramFreedMb = 0
             try {
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                val miBefore = ActivityManager.MemoryInfo()
+                am.getMemoryInfo(miBefore)
+
                 freedBytes += deleteDirContents(cacheDir)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    freedBytes += deleteDirContents(codeCacheDir)
+                }
                 freedBytes += deleteDirContents(externalCacheDir)
                 runOnUiThread {
-                    try { webView.clearCache(false) } catch (_: Exception) {}
+                    try { webView.clearCache(true) } catch (_: Exception) {}
                 }
-                val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
                 val arr = JSONArray(jsonPackages)
                 for (i in 0 until arr.length()) {
                     val pkg = arr.getString(i)
@@ -398,13 +405,14 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 System.gc()
+                Thread.sleep(180)
+                val miAfter = ActivityManager.MemoryInfo()
+                am.getMemoryInfo(miAfter)
+                ramFreedMb = ((miAfter.availMem - miBefore.availMem) / (1024L * 1024L)).toInt().coerceAtLeast(0)
             } catch (_: Exception) {}
             val freedKb = (freedBytes / 1024L).coerceAtLeast(0L)
-            return if (freedKb > 1024L) {
-                "تم تنظيف ${freedKb / 1024L} MB كاش وتحسين $killed تطبيقات"
-            } else {
-                "تم تنظيف الكاش والرامات وتحسين $killed تطبيقات بالخلفية"
-            }
+            val cacheStr = if (freedKb >= 1024L) "${freedKb / 1024L} MB" else "$freedKb KB"
+            return "تم مسح $cacheStr كاش، تحرير ${ramFreedMb} MB رام، وإيقاف $killed تطبيق بالخلفية"
         }
 
         @JavascriptInterface
@@ -446,70 +454,154 @@ class MainActivity : AppCompatActivity() {
             return arr.toString()
         }
 
+        private fun getMediaDir(category: String): File {
+            val d = File(filesDir, category)
+            if (!d.exists()) d.mkdirs()
+            return d
+        }
+
         @JavascriptInterface
-        fun downloadAudioTrack(trackId: String, query: String, directUrl: String) {
+        fun getCachedMediaFiles(category: String): String {
+            val arr = JSONArray()
+            try {
+                val files = getMediaDir(category).listFiles() ?: emptyArray()
+                for (f in files) {
+                    if (f.length() > 1024L) arr.put(f.name)
+                }
+            } catch (_: Exception) {}
+            return arr.toString()
+        }
+
+        @JavascriptInterface
+        fun getMediaFilePath(category: String, fileName: String): String {
+            val f = File(getMediaDir(category), fileName)
+            return if (f.exists()) "file://" + f.absolutePath else ""
+        }
+
+        @JavascriptInterface
+        fun deleteMediaFile(category: String, fileName: String): Boolean {
+            return try {
+                val f = File(getMediaDir(category), fileName)
+                if (f.exists()) f.delete() else true
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun downloadMediaFile(id: String, category: String, fileName: String, urlStr: String) {
             Thread {
                 var ok = false
-                var msg = "تعذر العثور على ملف صوتي مباشر"
+                var msg = "تعذر التحميل، تحقق من الاتصال"
                 try {
-                    var targetUrl = directUrl.trim()
-                    if (targetUrl.isEmpty()) {
-                        val qEnc = URLEncoder.encode(query, "UTF-8")
-                        val searchUrl = "https://archive.org/advancedsearch.php?q=$qEnc+AND+mediatype:(audio)&fl[]=identifier&rows=4&output=json"
-                        val sConn = (URL(searchUrl).openConnection() as HttpURLConnection).apply {
-                            connectTimeout = 6000; readTimeout = 6000
-                        }
-                        val sText = sConn.inputStream.bufferedReader().readText()
-                        sConn.disconnect()
-                        val docs = JSONObject(sText).optJSONObject("response")?.optJSONArray("docs")
-                        if (docs != null) {
-                            for (i in 0 until docs.length()) {
-                                val ident = docs.getJSONObject(i).optString("identifier")
-                                if (ident.isEmpty()) continue
-                                val metaConn = (URL("https://archive.org/metadata/$ident").openConnection() as HttpURLConnection).apply {
-                                    connectTimeout = 6000; readTimeout = 6000
-                                }
-                                val metaText = metaConn.inputStream.bufferedReader().readText()
-                                metaConn.disconnect()
-                                val mFiles = JSONObject(metaText).optJSONArray("files") ?: continue
-                                for (j in 0 until mFiles.length()) {
-                                    val fname = mFiles.getJSONObject(j).optString("name")
-                                    if (fname.endsWith(".mp3", ignoreCase = true)) {
-                                        targetUrl = "https://archive.org/download/$ident/" + URLEncoder.encode(fname, "UTF-8").replace("+", "%20")
-                                        break
+                    val outFile = File(getMediaDir(category), fileName)
+                    val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 8000; readTimeout = 20000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "Mozilla/5.0")
+                    }
+                    val totalLen = conn.contentLengthLong
+                    conn.inputStream.use { inp ->
+                        FileOutputStream(outFile).use { out ->
+                            val buf = ByteArray(16384)
+                            var downloaded = 0L
+                            var lastReport = 0L
+                            while (true) {
+                                val r = inp.read(buf)
+                                if (r <= 0) break
+                                out.write(buf, 0, r)
+                                downloaded += r
+                                val now = SystemClock.elapsedRealtime()
+                                if (now - lastReport > 180L) {
+                                    lastReport = now
+                                    val pct = if (totalLen > 0L) ((downloaded * 100L) / totalLen).toInt().coerceIn(1, 99) else -1
+                                    val qId = JSONObject.quote(id)
+                                    val qCat = JSONObject.quote(category)
+                                    runOnUiThread {
+                                        webView.evaluateJavascript("window.onMediaDownloadProgress && window.onMediaDownloadProgress($qId, $qCat, $pct, ${downloaded / 1024})", null)
                                     }
                                 }
-                                if (targetUrl.isNotEmpty()) break
+                                if (downloaded > 35L * 1024L * 1024L) break
                             }
                         }
                     }
+                    conn.disconnect()
+                    if (outFile.length() > 2048L) {
+                        ok = true
+                        msg = "تم التحميل (${outFile.length() / 1024} KB)"
+                    } else {
+                        outFile.delete()
+                    }
+                } catch (_: Exception) {}
+                val qId = JSONObject.quote(id)
+                val qCat = JSONObject.quote(category)
+                val qFile = JSONObject.quote(fileName)
+                val qMsg = JSONObject.quote(msg)
+                runOnUiThread {
+                    webView.evaluateJavascript("window.onMediaDownloadDone && window.onMediaDownloadDone($qId, $qCat, $qFile, $ok, $qMsg)", null)
+                }
+            }.start()
+        }
 
-                    if (targetUrl.isNotEmpty()) {
-                        val outFile = File(getAudioCacheDir(), "$trackId.mp3")
-                        val dConn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
-                            connectTimeout = 8000; readTimeout = 20000
-                            instanceFollowRedirects = true
-                        }
-                        dConn.inputStream.use { inp ->
-                            FileOutputStream(outFile).use { out ->
-                                val buf = ByteArray(16384)
-                                var total = 0L
-                                while (true) {
-                                    val r = inp.read(buf)
-                                    if (r <= 0) break
-                                    out.write(buf, 0, r)
-                                    total += r
-                                    if (total > 22L * 1024L * 1024L) break
+        @JavascriptInterface
+        fun openYouTubeSearch(query: String): Boolean {
+            return try {
+                markAllowExternalLeave(8000L)
+                val ytIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + URLEncoder.encode(query, "UTF-8"))).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(ytIntent)
+                true
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun downloadAudioTrack(trackId: String, query: String, directUrl: String) {
+            if (directUrl.trim().isEmpty()) {
+                val qId = JSONObject.quote(trackId)
+                runOnUiThread {
+                    webView.evaluateJavascript("window.onAudioDownloadDone && window.onAudioDownloadDone($qId, false, 'أضف رابط MP3 مباشر أو شغّله على يوتيوب')", null)
+                }
+                return
+            }
+            Thread {
+                var ok = false
+                var msg = "تعذر تحميل الملف الصوتي"
+                try {
+                    val outFile = File(getAudioCacheDir(), "$trackId.mp3")
+                    val dConn = (URL(directUrl.trim()).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 8000; readTimeout = 20000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "Mozilla/5.0")
+                    }
+                    val totalLen = dConn.contentLengthLong
+                    dConn.inputStream.use { inp ->
+                        FileOutputStream(outFile).use { out ->
+                            val buf = ByteArray(16384)
+                            var total = 0L
+                            var lastReport = 0L
+                            while (true) {
+                                val r = inp.read(buf)
+                                if (r <= 0) break
+                                out.write(buf, 0, r)
+                                total += r
+                                val now = SystemClock.elapsedRealtime()
+                                if (now - lastReport > 180L) {
+                                    lastReport = now
+                                    val pct = if (totalLen > 0L) ((total * 100L) / totalLen).toInt().coerceIn(1, 99) else -1
+                                    val qId = JSONObject.quote(trackId)
+                                    runOnUiThread {
+                                        webView.evaluateJavascript("window.onAudioDownloadProgress && window.onAudioDownloadProgress($qId, $pct, ${total / 1024})", null)
+                                    }
                                 }
+                                if (total > 25L * 1024L * 1024L) break
                             }
                         }
-                        dConn.disconnect()
-                        if (outFile.length() > 2048L) {
-                            ok = true
-                            msg = "تم التحميل بنجاح (${outFile.length() / 1024} KB)"
-                        } else {
-                            outFile.delete()
-                        }
+                    }
+                    dConn.disconnect()
+                    if (outFile.length() > 2048L) {
+                        ok = true
+                        msg = "تم التحميل بنجاح (${outFile.length() / 1024} KB)"
+                    } else {
+                        outFile.delete()
                     }
                 } catch (_: Exception) {}
                 val qId = JSONObject.quote(trackId)

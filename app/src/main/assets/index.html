@@ -436,6 +436,8 @@
       width: 100vw; height: 100vh;
     }
     .anim-wp-canvas.active { display: block; }
+    .video-wp-layer { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; object-fit: cover; pointer-events: none; display: none; }
+    .video-wp-layer.active { display: block; }
     .track-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
     .track-row.downloaded { border-color: #34d399; background: rgba(16, 185, 129, 0.1); }
     .track-row.playing { border-color: var(--accent); background: rgba(229, 9, 20, 0.14); }
@@ -519,6 +521,7 @@
 
   <div class="wallpaper-layer" id="wallpaperLayer"></div>
   <canvas class="anim-wp-canvas" id="animWpCanvas"></canvas>
+  <video class="video-wp-layer" id="videoWpLayer" autoplay loop muted playsinline></video>
   <div class="wallpaper-vignette"></div>
 
   <!-- Ultra-Clean Home Screen -->
@@ -704,9 +707,14 @@
               <button class="chip tv-focus" data-theme="royal" tabindex="0">ملكي</button>
             </div>
             <div class="chip-group" id="soundChips">
-              <button class="chip tv-focus" data-sound="soft" tabindex="0">🎵 ناعمة</button>
-              <button class="chip tv-focus" data-sound="crystal" tabindex="0">💎 زجاجية</button>
-              <button class="chip tv-focus" data-sound="futuristic" tabindex="0">🚀 مستقبلية</button>
+              <button class="chip tv-focus" data-sound="soft" tabindex="0">🎵 ناعم</button>
+              <button class="chip tv-focus" data-sound="crystal" tabindex="0">💎 كريستال</button>
+              <button class="chip tv-focus" data-sound="water" tabindex="0">💧 قطرة ماء</button>
+              <button class="chip tv-focus" data-sound="marimba" tabindex="0">🎹 ماريمبا</button>
+              <button class="chip tv-focus" data-sound="piano" tabindex="0">🎼 بيانو</button>
+              <button class="chip tv-focus" data-sound="zen" tabindex="0">🛎️ جرس زن</button>
+              <button class="chip tv-focus" data-sound="click" tabindex="0">🖱️ ميكانيكي</button>
+              <button class="chip tv-focus" data-sound="futuristic" tabindex="0">🚀 مستقبلي</button>
               <button class="chip tv-focus" data-sound="wood" tabindex="0">🪵 خشبي</button>
               <button class="chip tv-focus" data-sound="mute" tabindex="0">🔇 صامت</button>
             </div>
@@ -750,9 +758,23 @@
           <div class="wp-grid" id="animWpGrid"></div>
         </div>
 
+
         <div class="box" style="margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div class="box-title">7. الخلفيات الثابتة عالية الدقة (15 خلفية مدمجة)</div>
+            <div class="box-title">7. خلفيات الفيديو الحية (محيط، مطر، غابة، نجوم — تحميل خفيف وإيقاف بأي وقت)</div>
+            <button class="chip tv-focus" id="btnDisableVideoWp" tabindex="0">⏹️ إيقاف الفيديو</button>
+          </div>
+          <div class="wp-grid" id="videoWpGrid"></div>
+        </div>
+
+        <div class="box" style="margin-top:14px;">
+          <div class="box-title">8. معرض الخلفيات السحابي HD (24 خلفية إضافية — تحميل اختياري وحذف بأي وقت)</div>
+          <div class="wp-grid" id="cloudWpGrid"></div>
+        </div>
+
+        <div class="box" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div class="box-title">9. الخلفيات المدمجة السريعة (15 خلفية بدون إنترنت)</div>
             <label class="chip tv-focus" tabindex="0" style="cursor:pointer;">📁 إضافة خلفية<input type="file" id="wpUploadInput" accept="image/*" style="display:none;" /></label>
           </div>
           <div class="wp-grid" id="wpGrid"></div>
@@ -778,7 +800,15 @@
               <button class="chip tv-focus" data-ss="zen-minimal" tabindex="0">🍃 السكون التام</button>
               <button class="chip tv-focus" data-ss="gallery" tabindex="0">🖼️ معرض الطبيعة</button>
             </div>
-            <div class="box-title">2. التشغيل التلقائي</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button class="btn-action btn-primary tv-focus" id="btnPreviewSS" tabindex="0">👁️ معاينة شاشة الاستراحة الآن</button>
+            </div>
+            <div class="box-title">2. خلفية شاشة الاستراحة</div>
+            <div class="chip-group" id="ssBgModeChips">
+              <button class="chip tv-focus" data-ssbg="world" tabindex="0">🎨 خلفية التصميم الخاصة</button>
+              <button class="chip tv-focus" data-ssbg="follow" tabindex="0">🖼️ نفس خلفية الرئيسية</button>
+            </div>
+            <div class="box-title">3. التشغيل التلقائي</div>
             <div class="chip-group" id="idleChips">
               <button class="chip tv-focus" data-idle="30" tabindex="0">30 ثانية</button>
               <button class="chip tv-focus" data-idle="60" tabindex="0">دقيقة</button>
@@ -1036,7 +1066,7 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = 'muntadhar_tv_v10_state';
+  const STORAGE_KEY = 'muntadhar_tv_v11_state';
   const WIZARD_KEY = 'muntadhar_perm_wizard_v6';
 
   const WALLPAPERS = [
@@ -1150,6 +1180,161 @@
     { id: 'ar.abdulbasitmurattal', name: 'عبد الباسط (روحاني)' },
     { id: 'ar.shaatree', name: 'أبو بكر الشاطري (خاشع)' }
   ];
+
+
+  const VIDEO_WALLPAPERS = [
+    { id: 'vid_ocean', name: '🌊 أمواج المحيط', url: 'https://assets.mixkit.co/videos/48525/48525-720.mp4', bg: 'linear-gradient(135deg,#0c4a6e,#020617)' },
+    { id: 'vid_rain', name: '🌧️ مطر على البحيرة', url: 'https://assets.mixkit.co/videos/preview/mixkit-rain-falling-on-the-water-of-a-lake-seen-up-18312-large.mp4', bg: 'linear-gradient(135deg,#0f172a,#1e293b)' },
+    { id: 'vid_forest', name: '🌿 جدول الغابة والشمس', url: 'https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4', bg: 'linear-gradient(135deg,#064e3b,#0f172a)' },
+    { id: 'vid_stars', name: '✨ نجوم الفضاء', url: 'https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4', bg: 'linear-gradient(135deg,#1e1b4b,#000000)' },
+    { id: 'vid_mountains', name: '🏔️ جبال وبحيرات', url: 'https://assets.mixkit.co/videos/preview/mixkit-aerial-panorama-of-a-landscape-with-mountains-and-a-lake-4249-large.mp4', bg: 'linear-gradient(135deg,#0f172a,#0369a1)' },
+    { id: 'vid_clouds', name: '☁️ غيوم السماء', url: 'https://assets.mixkit.co/videos/preview/mixkit-cloudy-sky-118-large.mp4', bg: 'linear-gradient(135deg,#1e293b,#334155)' },
+    { id: 'vid_sunset', name: '🌅 غروب الهضاب', url: 'https://assets.mixkit.co/videos/preview/mixkit-set-of-plateaus-seen-from-the-heights-in-a-sunset-26070-large.mp4', bg: 'linear-gradient(135deg,#431407,#1c1917)' }
+  ];
+
+  const CLOUD_WALLPAPERS = [
+    { id: 'cw1', name: 'قمة جبل ضبابية', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw2', name: 'شفق قطبي أخضر', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw3', name: 'صحراء ذهبية', url: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw4', name: 'أعماق المحيط', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw5', name: 'مجرة درب التبانة', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw6', name: 'غابة خريفية', url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw7', name: 'شلال جليدي', url: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw8', name: 'مدينة ليلية', url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw9', name: 'نار مدفأة دافئة', url: 'https://images.unsplash.com/photo-1542332213-31f87348057f?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw10', name: 'عمارة إسلامية', url: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw11', name: 'بحيرة هادئة', url: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw12', name: 'قمر مكتمل', url: 'https://images.unsplash.com/photo-1532693322450-2cb5c511067d?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw13', name: 'جبال الثلج', url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw14', name: 'غروب أحمر', url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw15', name: 'أمواج زرقاء', url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw16', name: 'وادي الغيوم', url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw17', name: 'طريق النخيل', url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw18', name: 'أضواء نيون', url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw19', name: 'سكون الليل', url: 'https://images.unsplash.com/photo-1475274047050-1d0c0975c63e?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw20', name: 'مطر على الزجاج', url: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw21', name: 'قصر رخامي', url: 'https://images.unsplash.com/photo-1548013146-72479768bada?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw22', name: 'نهر في الغابة', url: 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw23', name: 'كثبان رملية', url: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1280&q=80&auto=format&fit=crop' },
+    { id: 'cw24', name: 'تجريدي أسود وذهبي', url: 'https://images.unsplash.com/photo-1557683316-973673baf926?w=1280&q=80&auto=format&fit=crop' }
+  ];
+
+  let cachedVideos = new Set(), cachedCloudWps = new Set(), mediaProgress = {};
+  if (window.AndroidTVBridge?.getCachedMediaFiles) {
+    try { cachedVideos = new Set(JSON.parse(window.AndroidTVBridge.getCachedMediaFiles('video_cache'))); } catch (e) {}
+    try { cachedCloudWps = new Set(JSON.parse(window.AndroidTVBridge.getCachedMediaFiles('wp_cache'))); } catch (e) {}
+  }
+
+  window.onMediaDownloadProgress = function (id, cat, pct, kb) {
+    mediaProgress[id] = pct > 0 ? `${pct}%` : `${kb} KB`;
+    const el = document.getElementById('prog_' + id);
+    if (el) el.textContent = `⏳ ${mediaProgress[id]}`;
+  };
+
+  window.onMediaDownloadDone = function (id, cat, fileName, ok, msg) {
+    delete mediaProgress[id];
+    showToast(msg || (ok ? 'تم التحميل!' : 'فشل التحميل'));
+    if (ok) {
+      if (cat === 'video_cache') { cachedVideos.add(fileName); state.videoWp = fileName; saveState(); applyAppearance(); renderVideoWpGrid(); }
+      if (cat === 'wp_cache') { cachedCloudWps.add(fileName); state.bgMode = 'cloud:' + fileName; saveState(); applyAppearance(); renderCloudWpGrid(); }
+    } else {
+      if (cat === 'video_cache') renderVideoWpGrid();
+      if (cat === 'wp_cache') renderCloudWpGrid();
+    }
+  };
+
+  window.onAudioDownloadProgress = function (trackId, pct, kb) {
+    const el = document.getElementById('aprog_' + trackId);
+    if (el) el.textContent = pct > 0 ? `⏳ ${pct}%` : `⏳ ${kb} KB`;
+  };
+
+  function renderVideoWpGrid() {
+    const grid = document.getElementById('videoWpGrid'); if (!grid) return;
+    preserveFocus(grid, () => {
+      grid.innerHTML = '';
+      VIDEO_WALLPAPERS.forEach(vw => {
+        const fname = vw.id + '.mp4';
+        const isDl = cachedVideos.has(fname);
+        const isActive = state.videoWp === fname;
+        const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+        const btn = document.createElement('button');
+        btn.className = `wp-thumb tv-focus ${isActive ? 'active' : ''}`; btn.tabIndex = 0; btn.setAttribute('data-fkey', `vw-${vw.id}`);
+        btn.style.background = vw.bg;
+        btn.innerHTML = `<div style="text-align:center;"><div>${vw.name}</div><div id="prog_${vw.id}" style="font-size:0.68rem;color:${isActive?'#34d399':isDl?'#fde68a':'#cbd5e1'};">${mediaProgress[vw.id] ? '⏳ '+mediaProgress[vw.id] : isActive ? '✓ مفعّل' : isDl ? 'محمّل (تشغيل)' : '⬇️ تحميل فيديو'}</div></div>`;
+        btn.addEventListener('click', () => {
+          playUISound('click');
+          if (!isDl) {
+            if (window.AndroidTVBridge?.downloadMediaFile) {
+              showToast(`جاري تحميل ${vw.name}...`);
+              window.AndroidTVBridge.downloadMediaFile(vw.id, 'video_cache', fname, vw.url);
+            } else showToast('متاح على التلفاز فقط');
+          } else {
+            state.videoWp = fname; saveState(); applyAppearance(); renderVideoWpGrid();
+            showToast(`تم تشغيل فيديو ${vw.name}`);
+          }
+        });
+        wrap.appendChild(btn);
+        if (isDl) {
+          const del = document.createElement('button'); del.className = 'chip tv-focus'; del.tabIndex = 0;
+          del.style.cssText = 'padding:3px 6px;font-size:0.7rem;border-color:#ef4444;color:#fca5a5;';
+          del.textContent = '🗑️ حذف';
+          del.addEventListener('click', () => {
+            playUISound('click');
+            window.AndroidTVBridge?.deleteMediaFile('video_cache', fname);
+            cachedVideos.delete(fname);
+            if (state.videoWp === fname) state.videoWp = '';
+            saveState(); applyAppearance(); renderVideoWpGrid(); showToast('تم حذف الفيديو');
+          });
+          wrap.appendChild(del);
+        }
+        grid.appendChild(wrap);
+      });
+    });
+  }
+
+  function renderCloudWpGrid() {
+    const grid = document.getElementById('cloudWpGrid'); if (!grid) return;
+    preserveFocus(grid, () => {
+      grid.innerHTML = '';
+      CLOUD_WALLPAPERS.forEach(cw => {
+        const fname = cw.id + '.jpg';
+        const isDl = cachedCloudWps.has(fname);
+        const isActive = state.bgMode === ('cloud:' + fname);
+        const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+        const btn = document.createElement('button');
+        btn.className = `wp-thumb tv-focus ${isActive ? 'active' : ''}`; btn.tabIndex = 0; btn.setAttribute('data-fkey', `cw-${cw.id}`);
+        btn.style.backgroundImage = `url('${cw.url}')`;
+        btn.innerHTML = `<div style="text-align:center;background:rgba(0,0,0,0.55);padding:2px 6px;border-radius:6px;"><div>${cw.name}</div><div id="prog_${cw.id}" style="font-size:0.65rem;color:${isActive?'#34d399':isDl?'#fde68a':'#cbd5e1'};">${mediaProgress[cw.id] ? '⏳ '+mediaProgress[cw.id] : isActive ? '✓ مفعّلة' : isDl ? 'محمّلة' : '⬇️ تحميل'}</div></div>`;
+        btn.addEventListener('click', () => {
+          playUISound('click');
+          if (!isDl) {
+            if (window.AndroidTVBridge?.downloadMediaFile) {
+              showToast(`جاري تحميل ${cw.name}...`);
+              window.AndroidTVBridge.downloadMediaFile(cw.id, 'wp_cache', fname, cw.url);
+            } else { state.bgMode = 'custom'; state.customWp = cw.url; saveState(); applyAppearance(); }
+          } else {
+            state.bgMode = 'cloud:' + fname; saveState(); applyAppearance(); renderCloudWpGrid();
+            showToast(`تم تعيين ${cw.name}`);
+          }
+        });
+        wrap.appendChild(btn);
+        if (isDl) {
+          const del = document.createElement('button'); del.className = 'chip tv-focus'; del.tabIndex = 0;
+          del.style.cssText = 'padding:3px 6px;font-size:0.7rem;border-color:#ef4444;color:#fca5a5;';
+          del.textContent = '🗑️ حذف';
+          del.addEventListener('click', () => {
+            playUISound('click');
+            window.AndroidTVBridge?.deleteMediaFile('wp_cache', fname);
+            cachedCloudWps.delete(fname);
+            if (state.bgMode === ('cloud:' + fname)) state.bgMode = 'wp1';
+            saveState(); applyAppearance(); renderCloudWpGrid(); showToast('تم حذف الخلفية');
+          });
+          wrap.appendChild(del);
+        }
+        grid.appendChild(wrap);
+      });
+    });
+  }
 
   const ANIM_WALLPAPERS = [
     { id: 'fireplace', name: '🔥 نار المدفأة المتحركة', bg: 'linear-gradient(135deg,#450a0a,#1c1917)' },
@@ -1337,6 +1522,7 @@
         </div>
         <div style="display:flex;gap:6px;">
           <button class="chip tv-focus ${isActive ? 'active' : ''}" data-fkey="dua-act-${d.id}" tabindex="0">${isDl ? (isActive ? '✓ بالاستراحة' : '🌙 عرض') : '⬇️ تحميل'}</button>
+          <button class="chip tv-focus" data-fkey="dua-yt-${d.id}" tabindex="0">🎙️ استماع</button>
           ${isDl ? `<button class="chip tv-focus" data-fkey="dua-del-${d.id}" style="border-color:#ef4444;color:#fca5a5;" tabindex="0">🗑️</button>` : ''}
         </div>`;
         const btns = row.querySelectorAll('button');
@@ -1347,10 +1533,7 @@
             state.activeDuaId = d.id;
             state.ssContentMode = 'dua';
             saveState();
-            if (window.AndroidTVBridge?.downloadAudioTrack && !cachedAudioIds.has(d.id)) {
-              showToast(`جاري تحميل ${d.title}...`);
-              window.AndroidTVBridge.downloadAudioTrack(d.id, d.q, '');
-            } else showToast(`تم تحميل ${d.title}!`);
+            showToast(`تم تحميل نص ${d.title} لشاشة الاستراحة!`);
             renderDuasTab();
           } else {
             state.activeDuaId = d.id; state.ssContentMode = 'dua'; saveState();
@@ -1361,6 +1544,12 @@
         });
         if (btns[1]) {
           btns[1].addEventListener('click', () => {
+            playUISound('click');
+            window.AndroidTVBridge?.openYouTubeSearch(d.q + ' بصوت قارئ عراقي أباذر الحلواجي');
+          });
+        }
+        if (btns[2]) {
+          btns[2].addEventListener('click', () => {
             playUISound('click');
             state.downloadedDuas = (state.downloadedDuas || []).filter(x => x !== d.id);
             if (state.activeDuaId === d.id) { state.activeDuaId = ''; state.ssContentMode = 'quran'; }
@@ -1387,43 +1576,44 @@
         row.className = `track-row ${isDl ? 'downloaded' : ''} ${isPlay ? 'playing' : ''}`;
         row.innerHTML = `<div>
           <div style="font-weight:900;font-size:0.94rem;">${escapeHtml(t.title)}</div>
-          <div style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(t.artist)} · ${isDl ? 'محفوظ بالتلفاز' : 'اضغط تحميل'}</div>
+          <div id="aprog_${t.id}" style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(t.artist)} · ${isDl ? 'محفوظ بالتلفاز (أوفلاين)' : t.url ? 'جاهز للتحميل' : 'متاح على يوتيوب أو رابط MP3'}</div>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="chip tv-focus ${isPlay ? 'active' : ''}" data-fkey="trk-act-${t.id}" tabindex="0">${isDl ? (isPlay ? '⏹️ إيقاف' : '▶️ تشغيل') : '⬇️ تحميل'}</button>
-          ${isDl ? `<button class="chip tv-focus" data-fkey="trk-del-${t.id}" style="border-color:#ef4444;color:#fca5a5;" tabindex="0">🗑️</button>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${isDl
+            ? `<button class="chip tv-focus ${isPlay ? 'active' : ''}" data-fkey="trk-act-${t.id}" tabindex="0">${isPlay ? '⏹️ إيقاف' : '▶️ تشغيل'}</button>
+               <button class="chip tv-focus" data-fkey="trk-del-${t.id}" style="border-color:#ef4444;color:#fca5a5;" tabindex="0">🗑️</button>`
+            : (t.url
+                ? `<button class="chip tv-focus" data-fkey="trk-dl-${t.id}" tabindex="0">⬇️ تحميل MP3</button>`
+                : `<button class="chip tv-focus" data-fkey="trk-yt-${t.id}" tabindex="0">▶️ استماع باليوتيوب</button>`)
+          }
         </div>`;
         const btns = row.querySelectorAll('button');
-        btns[0].addEventListener('click', () => {
-          playUISound('click');
-          if (!isDl) {
-            if (window.AndroidTVBridge?.downloadAudioTrack) {
-              showToast(`جاري تحميل ${t.title}...`);
-              window.AndroidTVBridge.downloadAudioTrack(t.id, t.q || `${t.artist} ${t.title}`, t.url || '');
-            } else {
-              cachedAudioIds.add(t.id);
-              renderTrackCatalog(containerId, items);
-              showToast(`تم تحميل ${t.title} (محاكاة)`);
-            }
-          } else if (isPlay) {
-            window.AndroidTVBridge?.stopCachedTrack();
-            activePlayingId = '';
+        if (isDl) {
+          btns[0].addEventListener('click', () => {
+            playUISound('click');
+            if (isPlay) { window.AndroidTVBridge?.stopCachedTrack(); activePlayingId = ''; }
+            else { window.AndroidTVBridge?.playCachedTrack(t.id); activePlayingId = t.id; showToast(`يتم الآن تشغيل: ${t.title}`); }
             renderTrackCatalog(containerId, items);
-          } else {
-            window.AndroidTVBridge?.playCachedTrack(t.id);
-            activePlayingId = t.id;
-            renderTrackCatalog(containerId, items);
-            showToast(`يتم الآن تشغيل: ${t.title}`);
-          }
-        });
-        if (btns[1]) {
+          });
           btns[1].addEventListener('click', () => {
             playUISound('click');
             if (activePlayingId === t.id) activePlayingId = '';
             window.AndroidTVBridge?.deleteAudioTrack(t.id);
             cachedAudioIds.delete(t.id);
-            renderTrackCatalog(containerId, items);
-            showToast(`تم حذف ${t.title}`);
+            renderTrackCatalog(containerId, items); showToast(`تم حذف ${t.title}`);
+          });
+        } else if (t.url) {
+          btns[0].addEventListener('click', () => {
+            playUISound('click');
+            showToast(`جاري تحميل ${t.title}...`);
+            window.AndroidTVBridge?.downloadAudioTrack(t.id, t.title, t.url);
+          });
+        } else {
+          btns[0].addEventListener('click', () => {
+            playUISound('click');
+            const q = t.q || `${t.artist} ${t.title}`;
+            if (window.AndroidTVBridge?.openYouTubeSearch) window.AndroidTVBridge.openYouTubeSearch(q);
+            else showToast(`بحث يوتيوب: ${q}`);
           });
         }
         box.appendChild(row);
@@ -1606,21 +1796,28 @@
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), isClick = type === 'click';
-      if (state.uiSound === 'crystal') {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(isClick ? 980 : 720, now); osc.frequency.exponentialRampToValueAtTime(isClick ? 1420 : 880, now + 0.05);
-        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      } else if (state.uiSound === 'futuristic') {
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(isClick ? 520 : 340, now); osc.frequency.exponentialRampToValueAtTime(isClick ? 1040 : 480, now + 0.07);
-        gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      } else if (state.uiSound === 'wood') {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(isClick ? 360 : 250, now); osc.frequency.exponentialRampToValueAtTime(120, now + 0.06);
-        gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      } else {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(isClick ? 620 : 440, now);
-        gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-      }
-      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.1);
+      const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const isClk = type === 'click';
+      const snd = state.uiSound || 'soft';
+      const profiles = {
+        soft: { f: isClk ? 620 : 440, f2: isClk ? 740 : 460, t: 'sine', d: 0.055, v: 0.045 },
+        crystal: { f: isClk ? 1180 : 880, f2: isClk ? 1480 : 980, t: 'triangle', d: 0.075, v: 0.04 },
+        water: { f: isClk ? 520 : 380, f2: isClk ? 880 : 590, t: 'sine', d: 0.08, v: 0.05 },
+        marimba: { f: isClk ? 587 : 440, f2: isClk ? 587 : 440, t: 'triangle', d: 0.09, v: 0.06 },
+        piano: { f: isClk ? 784 : 523, f2: isClk ? 784 : 523, t: 'sine', d: 0.11, v: 0.05 },
+        zen: { f: isClk ? 660 : 495, f2: isClk ? 660 : 495, t: 'sine', d: 0.14, v: 0.04 },
+        click: { f: isClk ? 320 : 240, f2: 140, t: 'triangle', d: 0.03, v: 0.06 },
+        futuristic: { f: isClk ? 900 : 540, f2: isClk ? 1320 : 680, t: 'sine', d: 0.06, v: 0.04 },
+        wood: { f: isClk ? 290 : 210, f2: 170, t: 'sine', d: 0.045, v: 0.07 }
+      };
+      const p = profiles[snd] || profiles.soft;
+      o.type = p.t;
+      o.frequency.setValueAtTime(p.f, now);
+      o.frequency.exponentialRampToValueAtTime(p.f2, now + p.d);
+      g.gain.setValueAtTime(p.v, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + p.d);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + p.d + 0.01);
     } catch (e) {}
   }
 
@@ -1967,7 +2164,7 @@
       if (isAct && document.getElementById('settingsActiveTitle')) document.getElementById('settingsActiveTitle').textContent = t.textContent;
     });
     if (tabId === 'tabMonitor') { updateMonitorStats(); startFpsMeter(); monitorTimer = setInterval(updateMonitorStats, 1500); }
-    if (tabId === 'tabAppearance') { renderWallpapersGrid(); renderAnimWallpapersGrid(); loadAndRenderTvInputs(); }
+    if (tabId === 'tabAppearance') { renderWallpapersGrid(); renderAnimWallpapersGrid(); renderVideoWpGrid(); renderCloudWpGrid(); loadAndRenderTvInputs(); }
     if (tabId === 'tabScreensaver') renderNotes();
     if (tabId === 'tabQuran') { renderReciterChips(); renderQuranTab(); }
     if (tabId === 'tabDuas') renderDuasTab();
@@ -2199,7 +2396,8 @@
     const world = SS_WORLDS[state.ssStyle] || SS_WORLDS.desert;
     ss.className = `screensaver-screen active ss-mode-${state.ssStyle}`;
     document.getElementById('ssThemeBadge').textContent = world.label;
-    document.getElementById('ssBgLayer').style.backgroundImage = `url('${world.wp}')`;
+    const homeBg = document.getElementById('wallpaperLayer').style.backgroundImage;
+    document.getElementById('ssBgLayer').style.backgroundImage = (state.ssBgMode === 'follow' && homeBg) ? homeBg : `url('${world.wp}')`;
     document.getElementById('ssNote').textContent = state.notes[0] || 'تلفاز منتظر — أهلاً بالعائلة';
     updateClock();
 
@@ -2277,9 +2475,22 @@
     document.body.dataset.color = state.color;
     document.documentElement.style.setProperty('--font-main', FONTS[state.font] || FONTS.cairo);
     const wp = WALLPAPERS.find(w => w.id === state.bgMode) || WALLPAPERS[0];
-    const wpUrl = (state.bgMode === 'custom' && state.customWp) ? state.customWp : wp.url;
+    let wpUrl = wp.url;
+    if (state.bgMode === 'custom' && state.customWp) wpUrl = state.customWp;
+    else if (String(state.bgMode).startsWith('cloud:') && window.AndroidTVBridge?.getMediaFilePath) {
+      const localP = window.AndroidTVBridge.getMediaFilePath('wp_cache', state.bgMode.replace('cloud:', ''));
+      if (localP) wpUrl = localP;
+    }
     document.getElementById('wallpaperLayer').style.backgroundImage = `url('${wpUrl}')`;
     if (state.animWp) startAnimCanvas(state.animWp); else stopAnimCanvas();
+    const vidEl = document.getElementById('videoWpLayer');
+    if (vidEl) {
+      if (state.videoWp && window.AndroidTVBridge?.getMediaFilePath) {
+        const vp = window.AndroidTVBridge.getMediaFilePath('video_cache', state.videoWp);
+        if (vp) { if (vidEl.src !== vp) vidEl.src = vp; vidEl.classList.add('active'); vidEl.play().catch(()=>{}); }
+        else vidEl.classList.remove('active');
+      } else { vidEl.pause(); vidEl.removeAttribute('src'); vidEl.classList.remove('active'); }
+    }
     const ssQ = document.getElementById('ssQuranBox');
     if (ssQ) { ssQ.className = `ss-quran-pill qstyle-${state.quranStyle || 'royal-box'}`; }
 
@@ -2295,6 +2506,7 @@
     document.querySelectorAll('#themeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.theme === state.theme));
     document.querySelectorAll('#soundChips .chip').forEach(c => c.classList.toggle('active', c.dataset.sound === state.uiSound));
     document.querySelectorAll('#ssStyleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.ss === state.ssStyle));
+    document.querySelectorAll('#ssBgModeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.ssbg === (state.ssBgMode || 'world')));
     document.querySelectorAll('#idleChips .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.idle) === state.idleSec));
     document.querySelectorAll('#adhanToggleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.adhan === state.adhanAlert));
     document.querySelectorAll('#quranEnableChips .chip').forEach(c => c.classList.toggle('active', c.dataset.qenable === state.quranEnabled));
@@ -2409,8 +2621,8 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { hiddenAtMs = Date.now(); document.getElementById('animWallpaperLayer')?.classList.add('paused'); }
-      else { document.getElementById('animWallpaperLayer')?.classList.remove('paused'); if (state.autoClean && hiddenAtMs > 0 && (Date.now() - hiddenAtMs) > 180000) {
+      if (document.hidden) { hiddenAtMs = Date.now(); document.getElementById('videoWpLayer')?.pause(); }
+      else { if (state.videoWp) document.getElementById('videoWpLayer')?.play().catch(()=>{}); if (state.autoClean && hiddenAtMs > 0 && (Date.now() - hiddenAtMs) > 180000) {
         hiddenAtMs = 0;
         const targets = state.killTargets.length ? state.killTargets : allTvApps.map(a => a.pkg);
         if (window.AndroidTVBridge?.cleanSystemCache) window.AndroidTVBridge.cleanSystemCache(JSON.stringify(targets));
@@ -2470,6 +2682,14 @@
     bindChips('#themeChips .chip', 'theme', 'theme');
     bindChips('#soundChips .chip', 'uiSound', 'sound');
     bindChips('#ssStyleChips .chip', 'ssStyle', 'ss');
+
+    bindChips('#ssBgModeChips .chip', 'ssBgMode', 'ssbg');
+    document.getElementById('btnPreviewSS').addEventListener('click', () => { playUISound('click'); openScreensaver(); });
+    document.getElementById('btnDisableVideoWp').addEventListener('click', () => {
+      playUISound('click'); state.videoWp = ''; saveState(); applyAppearance(); renderVideoWpGrid();
+      showToast('تم إيقاف خلفية الفيديو');
+    });
+
     bindChips('#idleChips .chip', 'idleSec', 'idle', true);
     bindChips('#adhanToggleChips .chip', 'adhanAlert', 'adhan');
     bindChips('#quranEnableChips .chip', 'quranEnabled', 'qenable');
@@ -2503,11 +2723,33 @@
   function moveFocus(dir) {
     const wiz = document.getElementById('permWizard');
     const settings = document.getElementById('settingsScreen');
-    const scope = wiz.classList.contains('open') ? wiz : (settings.classList.contains('open') ? settings : document.getElementById('homeScreen'));
+    const inWiz = wiz.classList.contains('open');
+    const inSet = !inWiz && settings.classList.contains('open');
+    const scope = inWiz ? wiz : (inSet ? settings : document.getElementById('homeScreen'));
+
+    const cur = document.activeElement;
+    if (inSet && cur && scope.contains(cur)) {
+      const inRail = !!cur.closest('.settings-rail');
+      if (inRail && dir === 'ArrowLeft') {
+        const firstMain = settings.querySelector('.settings-main .tv-focus');
+        const paneFirst = Array.from(settings.querySelectorAll('.tab-pane .tv-focus')).find(el => el.offsetParent !== null);
+        const target = paneFirst || firstMain;
+        if (target) { target.focus(); target.scrollIntoView({ block: 'center', behavior: 'auto' }); playUISound('move'); return; }
+      }
+      if (inRail && (dir === 'ArrowUp' || dir === 'ArrowDown')) {
+        const railItems = Array.from(settings.querySelectorAll('.settings-rail .tv-focus')).filter(el => el.offsetParent !== null);
+        const idx = railItems.indexOf(cur);
+        const nextIdx = dir === 'ArrowDown' ? Math.min(railItems.length - 1, idx + 1) : Math.max(0, idx - 1);
+        if (railItems[nextIdx] && railItems[nextIdx] !== cur) {
+          railItems[nextIdx].focus(); railItems[nextIdx].scrollIntoView({ block: 'nearest', behavior: 'auto' }); playUISound('move'); return;
+        }
+      }
+    }
+
     const items = Array.from(scope.querySelectorAll('.tv-focus')).filter(el => el.offsetParent !== null);
     if (!items.length) return;
-    const cur = document.activeElement;
     if (!cur || !scope.contains(cur)) { items[0].focus(); return; }
+
     const rect = cur.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
     let best = null, bestScore = Infinity;
     for (const el of items) {
@@ -2519,10 +2761,20 @@
       if (dir === 'ArrowDown' && dy <= 6) continue;
       const p = (dir === 'ArrowLeft' || dir === 'ArrowRight') ? Math.abs(dx) : Math.abs(dy);
       const s = (dir === 'ArrowLeft' || dir === 'ArrowRight') ? Math.abs(dy) : Math.abs(dx);
-      const score = p + s * 2.2;
+      const overlap = (dir === 'ArrowLeft' || dir === 'ArrowRight')
+        ? (r.bottom > rect.top && r.top < rect.bottom)
+        : (r.right > rect.left && r.left < rect.right);
+      const score = p + s * (overlap ? 0.8 : 2.6);
       if (score < bestScore) { bestScore = score; best = el; }
     }
-    if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); playUISound('move'); }
+    if (best) {
+      best.focus();
+      best.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
+      playUISound('move');
+    } else if (inSet && dir === 'ArrowRight' && !cur.closest('.settings-rail')) {
+      const actPill = settings.querySelector('.settings-rail .nav-pill.active') || settings.querySelector('.settings-rail .tv-focus');
+      if (actPill) { actPill.focus(); actPill.scrollIntoView({ block: 'nearest', behavior: 'auto' }); playUISound('move'); }
+    }
   }
 
   /* ==================== NETFLIX-STYLE M INTRO BOOT ==================== */
