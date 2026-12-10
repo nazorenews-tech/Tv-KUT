@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MUNTADHAR TV — تلفاز منتظر</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@600;700&family=Readex+Pro:wght@600;700&family=Tajawal:wght@700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@700;800&family=Amiri:wght@700&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=El+Messiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@600;700&family=Readex+Pro:wght@600;700&family=Tajawal:wght@700;800;900&display=swap');
 
     :root {
       --bg-primary: #050811;
@@ -26,13 +26,13 @@
     body[data-theme="heritage"] { --bg-primary: #031510; --panel-bg: #041711; --card-bg: rgba(8, 38, 29, 0.94); }
     body[data-theme="royal"] { --bg-primary: #0d061a; --panel-bg: #0e061c; --card-bg: rgba(26, 13, 48, 0.94); }
 
-    body[data-color="snow"] { --accent: #38bdf8; --accent-2: #e0f2fe; --clock-color: #ffffff; --clock-glow: rgba(255, 255, 255, 0.35); }
+    body[data-color="crimson"] { --accent: #E50914; --accent-2: #fca5a5; --clock-color: #ffffff; --clock-glow: rgba(229, 9, 20, 0.55); }
     body[data-color="gold"] { --accent: #f59e0b; --accent-2: #fde68a; --clock-color: #fef3c7; --clock-glow: rgba(245, 158, 11, 0.55); }
+    body[data-color="snow"] { --accent: #e2e8f0; --accent-2: #ffffff; --clock-color: #ffffff; --clock-glow: rgba(255, 255, 255, 0.38); }
     body[data-color="sky"] { --accent: #0ea5e9; --accent-2: #7dd3fc; --clock-color: #e0f2fe; --clock-glow: rgba(14, 165, 233, 0.55); }
     body[data-color="emerald"] { --accent: #10b981; --accent-2: #6ee7b7; --clock-color: #d1fae5; --clock-glow: rgba(16, 185, 129, 0.5); }
     body[data-color="violet"] { --accent: #a855f7; --accent-2: #d8b4fe; --clock-color: #f3e8ff; --clock-glow: rgba(168, 85, 247, 0.55); }
-    body[data-color="coral"] { --accent: #f43f5e; --accent-2: #fda4af; --clock-color: #ffe4e6; --clock-glow: rgba(244, 63, 94, 0.5); }
-    body[data-color="silver"] { --accent: #94a3b8; --accent-2: #f1f5f9; --clock-color: #f8fafc; --clock-glow: rgba(148, 163, 184, 0.45); }
+    body[data-color="coral"] { --accent: #fb7185; --accent-2: #fecdd3; --clock-color: #fff1f2; --clock-glow: rgba(251, 113, 133, 0.5); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -66,11 +66,11 @@
       z-index: 10;
     }
 
-    /* ==================== NETFLIX-STYLE "M" INTRO SPLASH ==================== */
+    /* ==================== NETFLIX-EXACT 3D "M" INTRO SPLASH ==================== */
     .splash-screen {
       position: fixed; inset: 0; z-index: 600;
       background: #000000;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       overflow: hidden;
       transition: opacity 0.55s ease, visibility 0.55s ease;
     }
@@ -78,54 +78,52 @@
 
     .nf-stage {
       position: relative; width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       background: #000000;
     }
-    .nf-m-logo {
-      width: 210px; height: 170px; position: absolute;
-      animation: nfMSequence 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .nf-m-wrap {
+      position: absolute; width: 220px; height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      animation: nfExactZoom 1.95s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
     }
-    .nf-m-stroke {
-      stroke-dasharray: 260;
-      stroke-dashoffset: 260;
-      animation: nfDrawStroke 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    @keyframes nfExactZoom {
+      0% { transform: scale(0.72); opacity: 0; }
+      18% { transform: scale(0.95); opacity: 1; }
+      68% { transform: scale(1.06); opacity: 1; filter: drop-shadow(0 0 36px rgba(229, 9, 20, 0.85)); }
+      100% { transform: scale(4.2); opacity: 0; }
     }
-    .nf-m-stroke.s2 { animation-delay: 0.16s; }
-    .nf-m-stroke.s3 { animation-delay: 0.32s; }
-    .nf-m-stroke.s4 { animation-delay: 0.48s; }
-    @keyframes nfDrawStroke {
-      to { stroke-dashoffset: 0; }
+    .nf-ribbon {
+      animation: nfRibbonGrow 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+      transform-origin: center bottom;
     }
-    @keyframes nfMSequence {
-      0% { transform: scale(0.85); opacity: 0.2; }
-      35% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 28px rgba(229, 9, 20, 0.8)); }
-      78% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 44px rgba(229, 9, 20, 0.95)); }
-      100% { transform: scale(2.6); opacity: 0; }
+    @keyframes nfRibbonGrow {
+      0% { transform: scaleY(0.15); opacity: 0.3; }
+      100% { transform: scaleY(1); opacity: 1; }
     }
     .nf-brand-reveal {
       position: relative; text-align: center; opacity: 0;
-      padding: 22px 44px; border-radius: 22px;
-      background: radial-gradient(circle, rgba(127, 29, 29, 0.28) 0%, rgba(0, 0, 0, 0.95) 75%);
-      border: 1px solid rgba(229, 9, 20, 0.32);
-      animation: nfBrandIn 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.65s;
+      padding: 26px 52px; border-radius: 20px;
+      background: radial-gradient(ellipse at center, rgba(153, 27, 27, 0.22) 0%, #000000 72%);
+      border-top: 1px solid rgba(229, 9, 20, 0.45);
+      border-bottom: 1px solid rgba(229, 9, 20, 0.45);
+      animation: nfBrandIn 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.65s;
     }
     @keyframes nfBrandIn {
-      0% { opacity: 0; transform: scale(0.9); }
-      45% { opacity: 1; transform: scale(1); }
-      100% { opacity: 1; transform: scale(1.03); }
+      0% { opacity: 0; transform: scale(0.86); letter-spacing: 14px; }
+      55% { opacity: 1; transform: scale(1); letter-spacing: 8px; }
+      100% { opacity: 1; transform: scale(1.03); letter-spacing: 8px; }
     }
     .nf-title-en {
-      font-size: clamp(2.8rem, 6.8vw, 5.4rem); font-weight: 900; letter-spacing: 8px;
+      font-size: clamp(2.8rem, 7vw, 5.6rem); font-weight: 900;
       color: #E50914;
-      text-shadow: 0 0 28px rgba(229, 9, 20, 0.7), 0 6px 18px #000000;
+      text-shadow: 0 0 34px rgba(229, 9, 20, 0.78), 0 8px 22px #000000;
     }
     .nf-title-ar {
       font-size: clamp(1.5rem, 3.2vw, 2.3rem); font-weight: 900; color: #ffffff; margin-top: 6px;
-      letter-spacing: 1px; text-shadow: 0 4px 16px rgba(229, 9, 20, 0.45);
+      letter-spacing: 1px; text-shadow: 0 3px 16px rgba(229, 9, 20, 0.55);
     }
     .nf-spectrum {
-      margin: 14px auto 0;
-      width: 240px; height: 3px; border-radius: 999px;
+      margin: 14px auto 0; width: 220px; height: 3px; border-radius: 999px;
       background: linear-gradient(90deg, transparent, #E50914, #ffffff, #E50914, transparent);
     }
 
@@ -207,37 +205,54 @@
     .dock-tile-icon { font-size: 1.9rem; font-weight: 900; line-height: 1; }
     .dock-tile-label { font-size: 0.78rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
 
-    /* ==================== BRAND-NEW MODERN TOP-PILL BENTO SETTINGS ==================== */
+    /* ==================== 180° REDESIGNED SPLIT-RAIL COMMAND CENTER ==================== */
     .settings-hub {
       position: fixed; inset: 0; z-index: 80;
-      background: radial-gradient(circle at top right, #0f1b38 0%, var(--panel-bg) 55%, #03050c 100%);
-      display: none; flex-direction: column; padding: 18px 28px; gap: 14px;
+      background: radial-gradient(circle at top left, rgba(229, 9, 20, 0.08) 0%, var(--panel-bg) 48%, #02040a 100%);
+      display: none; flex-direction: row; padding: 18px 22px; gap: 18px;
     }
     .settings-hub.open { display: flex; }
 
-    .settings-topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    .settings-rail {
+      width: 245px; flex: 0 0 245px;
+      background: rgba(10, 14, 26, 0.92);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 22px; padding: 16px 12px;
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .settings-brand { display: flex; align-items: center; gap: 12px; }
+    .settings-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
     .settings-logo-badge {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #E50914, #7f1d1d);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 1.25rem; color: #fff;
+      font-weight: 900; font-size: 1.3rem; color: #fff;
+      box-shadow: 0 6px 16px rgba(229, 9, 20, 0.4);
     }
 
     .settings-nav-pills {
-      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 6px 4px; scrollbar-width: none;
+      flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 2px; scrollbar-width: none;
     }
     .settings-nav-pills::-webkit-scrollbar { display: none; }
     .nav-pill {
-      flex: 0 0 auto; padding: 9px 16px; border-radius: 999px;
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      width: 100%; text-align: start; padding: 10px 14px; border-radius: 13px;
+      background: transparent; border: 1px solid transparent;
       color: var(--text-secondary); font-family: inherit; font-size: 0.88rem; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
     }
-    .nav-pill.active { background: var(--accent); color: #050d18; border-color: transparent; font-weight: 900; }
+    .nav-pill.active {
+      background: linear-gradient(90deg, var(--accent), rgba(255,255,255,0.14));
+      color: #050a14; font-weight: 900; border-color: transparent;
+    }
 
-    .settings-body { flex: 1; overflow-y: auto; padding: 4px; }
+    .settings-main {
+      flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+    }
+    .settings-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(12, 18, 32, 0.78); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 12px 18px;
+    }
+    .settings-body { flex: 1; overflow-y: auto; padding: 4px 2px; }
 
     .btn-action { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border); color: #fff; font-size: 0.88rem; font-weight: 800; font-family: inherit; }
     .btn-primary { background: var(--accent); color: #050d18; border-color: transparent; }
@@ -415,25 +430,15 @@
     }
     .inputs-style-minimal .tv-input-btn:focus { background: #fff; color: #000; }
 
-    /* ==================== LIGHTWEIGHT ANIMATED WALLPAPER LAYER ==================== */
-    .anim-wp-layer {
+    /* ==================== LIGHTWEIGHT CANVAS ANIMATED WALLPAPER ==================== */
+    .anim-wp-canvas {
       position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none;
-      opacity: 0.55; will-change: transform, opacity;
+      width: 100vw; height: 100vh;
     }
-    .anim-wp-layer.active { display: block; }
-    .anim-wp-layer.paused { animation-play-state: paused !important; }
-    @keyframes animDrift {
-      0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.45; }
-      50% { transform: scale(1.08) translate3d(-2%, 1.5%, 0); opacity: 0.72; }
-    }
-    .anim-aurora-flow { background: radial-gradient(circle at 25% 30%, rgba(16,185,129,0.55), transparent 55%), radial-gradient(circle at 75% 65%, rgba(56,189,248,0.45), transparent 55%); animation: animDrift 14s ease-in-out infinite; }
-    .anim-ocean-waves { background: radial-gradient(ellipse at 50% 85%, rgba(14,165,233,0.6), transparent 60%), radial-gradient(circle at 20% 20%, rgba(30,64,175,0.4), transparent 50%); animation: animDrift 12s ease-in-out infinite; }
-    .anim-starlight { background: radial-gradient(circle at 30% 25%, rgba(167,139,250,0.45), transparent 45%), radial-gradient(circle at 75% 75%, rgba(99,102,241,0.4), transparent 50%); animation: animDrift 16s ease-in-out infinite; }
-    .anim-fireplace { background: radial-gradient(ellipse at 50% 95%, rgba(239,68,68,0.65), transparent 55%), radial-gradient(circle at 50% 70%, rgba(245,158,11,0.45), transparent 45%); animation: animDrift 8s ease-in-out infinite; }
-    .anim-rain-night { background: linear-gradient(175deg, rgba(15,23,42,0.5) 0%, rgba(56,189,248,0.28) 50%, rgba(2,6,23,0.6) 100%); animation: animDrift 10s ease-in-out infinite; }
-    .anim-sunset-clouds { background: radial-gradient(circle at 80% 30%, rgba(249,115,22,0.55), transparent 55%), radial-gradient(circle at 20% 75%, rgba(244,63,94,0.4), transparent 55%); animation: animDrift 15s ease-in-out infinite; }
-    .anim-cyber-neon { background: radial-gradient(circle at 20% 50%, rgba(236,72,153,0.5), transparent 50%), radial-gradient(circle at 80% 50%, rgba(34,211,238,0.5), transparent 50%); animation: animDrift 11s ease-in-out infinite; }
-    .anim-jasmine-breeze { background: radial-gradient(circle at 50% 35%, rgba(52,211,153,0.42), transparent 55%), radial-gradient(circle at 30% 80%, rgba(253,230,138,0.32), transparent 50%); animation: animDrift 14s ease-in-out infinite; }
+    .anim-wp-canvas.active { display: block; }
+    .track-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    .track-row.downloaded { border-color: #34d399; background: rgba(16, 185, 129, 0.1); }
+    .track-row.playing { border-color: var(--accent); background: rgba(229, 9, 20, 0.14); }
 
     /* ==================== 5 QURAN AYAH TYPOGRAPHY STYLES ==================== */
     .ss-quran-pill.qstyle-royal-box { background: rgba(14, 10, 4, 0.84); border: 2px solid rgba(251, 191, 36, 0.6); box-shadow: 0 12px 36px rgba(0,0,0,0.7); }
@@ -445,6 +450,41 @@
     .ss-quran-pill.qstyle-minimal-banner { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 12px 20px; }
     .ss-quran-pill.qstyle-minimal-banner .ss-quran-ayah { font-size: clamp(1.15rem, 2vw, 1.65rem); }
 
+
+    /* New Home Clock Styles (12 Total) */
+    .clock-style-split-cinema .hero-card { display: flex; align-items: center; gap: 22px; background: rgba(8,10,16,0.72); border: 1px solid rgba(229,9,20,0.45); border-radius: 26px; padding: 16px 34px; }
+    .clock-style-split-cinema .hero-time { font-size: clamp(4.8rem, 10vw, 7.6rem); font-weight: 900; color: #fff; line-height: 0.9; }
+    .clock-style-split-cinema .hero-meta { font-size: 1.05rem; color: #E50914; font-weight: 900; }
+
+    .clock-style-editorial .hero-card { border-inline-start: 6px solid var(--accent); padding-inline-start: 24px; text-align: start; }
+    .clock-style-editorial .hero-meta { font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 900; color: var(--accent-2); }
+    .clock-style-editorial .hero-time { font-size: clamp(4.5rem, 9.5vw, 7.2rem); font-weight: 800; line-height: 0.96; color: #fff; }
+
+    .clock-style-cyber-hud .hero-card { border: 1px solid var(--accent); border-radius: 14px; padding: 16px 36px; background: rgba(4, 12, 24, 0.72); box-shadow: inset 0 0 24px rgba(56,189,248,0.14); }
+    .clock-style-cyber-hud .hero-meta { font-size: 0.95rem; letter-spacing: 2px; color: var(--accent); }
+    .clock-style-cyber-hud .hero-time { font-family: 'Changa', sans-serif; font-size: clamp(4.6rem, 9.5vw, 7.4rem); color: #e0f2fe; }
+
+    .clock-style-ring-dial .hero-card { width: 250px; height: 250px; border-radius: 50%; border: 5px solid var(--accent); background: rgba(8, 12, 24, 0.78); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 40px var(--clock-glow); }
+    .clock-style-ring-dial .hero-meta { font-size: 0.85rem; color: var(--accent-2); }
+    .clock-style-ring-dial .hero-time { font-size: 3.4rem; font-weight: 900; color: #fff; }
+
+    /* New Screensaver Worlds (12 Total) */
+    .ss-mode-cinematic-red .ss-vignette { background: radial-gradient(circle at 30% 50%, rgba(153,27,27,0.34), rgba(0,0,0,0.88)); }
+    .ss-mode-cinematic-red .ss-giant-clock { color: #E50914; text-shadow: 0 0 34px rgba(229,9,20,0.65); }
+    .ss-mode-cinematic-red .ss-quran-pill { border-color: rgba(229,9,20,0.5); background: rgba(14,4,6,0.84); }
+
+    .ss-mode-split-news .ss-stage { display: none; }
+    .ss-mode-split-news .ss-dash-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+
+    .ss-mode-zen-minimal .ss-top, .ss-mode-zen-minimal .ss-bottom-bar { opacity: 0.25; }
+    .ss-mode-zen-minimal .ss-stage { flex-direction: column; justify-content: center; text-align: center; gap: 24px; }
+    .ss-mode-zen-minimal .ss-giant-clock { font-size: clamp(4.2rem, 9vw, 6.8rem); font-weight: 700; opacity: 0.92; }
+    .ss-mode-zen-minimal .ss-quran-pill { background: transparent; border: none; }
+
+    /* Focusable Holiday & Calendar items */
+    .holiday-row.tv-focus:focus { transform: scale(1.02); border-color: #fff; }
+    .cal-cell.tv-focus:focus { transform: scale(1.06); border-color: #fff; }
+
     @media (max-width: 720px) {
       .ss-bottom-bar { grid-template-columns: repeat(2, 1fr); }
     }
@@ -452,19 +492,21 @@
 </head>
 <body data-theme="glass" data-color="snow">
 
-  <!-- Netflix-Style "M" Ribbon Intro Splash -->
+  <!-- Netflix-Exact 3D "M" Ribbon Intro Splash -->
   <div class="splash-screen" id="splashScreen">
     <div class="nf-stage">
-      <svg class="nf-m-logo" viewBox="0 0 200 160" fill="none">
-        <defs>
-          <linearGradient id="mRedA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E50914"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
-          <linearGradient id="mRedB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff1f2d"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>
-        </defs>
-        <path class="nf-m-stroke s1" d="M36 145 L36 18" stroke="url(#mRedA)" stroke-width="26" stroke-linecap="round"/>
-        <path class="nf-m-stroke s2" d="M36 22 L100 112" stroke="url(#mRedB)" stroke-width="24" stroke-linecap="round"/>
-        <path class="nf-m-stroke s3" d="M164 22 L100 112" stroke="url(#mRedB)" stroke-width="24" stroke-linecap="round"/>
-        <path class="nf-m-stroke s4" d="M164 145 L164 18" stroke="url(#mRedA)" stroke-width="26" stroke-linecap="round"/>
-      </svg>
+      <div class="nf-m-wrap">
+        <svg viewBox="0 0 200 180" width="210" height="190" fill="none">
+          <defs>
+            <linearGradient id="nfPillar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b20710"/><stop offset="100%" stop-color="#690208"/></linearGradient>
+            <linearGradient id="nfDiag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff1a27"/><stop offset="60%" stop-color="#E50914"/><stop offset="100%" stop-color="#99040c"/></linearGradient>
+          </defs>
+          <rect class="nf-ribbon" x="22" y="16" width="34" height="148" rx="3" fill="url(#nfPillar)"/>
+          <rect class="nf-ribbon" x="144" y="16" width="34" height="148" rx="3" fill="url(#nfPillar)"/>
+          <polygon class="nf-ribbon" points="22,16 56,16 112,118 88,136" fill="url(#nfDiag)"/>
+          <polygon class="nf-ribbon" points="144,16 178,16 112,136 88,118" fill="url(#nfDiag)"/>
+        </svg>
+      </div>
       <div class="nf-brand-reveal">
         <div class="nf-title-en">MUNTADHAR TV</div>
         <div class="nf-title-ar">تلفاز منتظر</div>
@@ -473,9 +515,10 @@
     </div>
   </div>
   </div>
+  </div>
 
   <div class="wallpaper-layer" id="wallpaperLayer"></div>
-  <div class="anim-wp-layer" id="animWallpaperLayer"></div>
+  <canvas class="anim-wp-canvas" id="animWpCanvas"></canvas>
   <div class="wallpaper-vignette"></div>
 
   <!-- Ultra-Clean Home Screen -->
@@ -524,37 +567,44 @@
     </section>
   </main>
 
-  <!-- Brand-New Modern Top-Pill Bento Settings -->
+  <!-- 180° Redesigned Split-Rail Command Center -->
   <section class="settings-hub" id="settingsScreen">
-    <div class="settings-topbar">
+    <aside class="settings-rail">
       <div class="settings-brand">
         <div class="settings-logo-badge">M</div>
         <div>
-          <div style="font-weight:900;font-size:1.1rem;letter-spacing:1px;">MUNTADHAR TV</div>
-          <div style="font-size:0.78rem;color:var(--text-secondary);">تلفاز منتظر · لوحة التحكم</div>
+          <div style="font-weight:900;font-size:1rem;letter-spacing:1px;">MUNTADHAR TV</div>
+          <div style="font-size:0.72rem;color:var(--text-secondary);">الإصدار الذهبي v9.0</div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn-action btn-primary tv-focus" id="btnQuickScreensaver" tabindex="0">🌙 تشغيل الاستراحة</button>
-        <button class="btn-action tv-focus" id="btnCloseSettings" tabindex="0">✕ إغلاق</button>
+      <nav class="settings-nav-pills" id="settingsNavPills">
+        <button class="nav-pill tv-focus active" data-tab="tabMonitor" tabindex="0">⚡ عمل التلفاز الآن</button>
+        <button class="nav-pill tv-focus" data-tab="tabAppearance" tabindex="0">🎨 الساعة والمظهر</button>
+        <button class="nav-pill tv-focus" data-tab="tabScreensaver" tabindex="0">🌙 شاشات الاستراحة</button>
+        <button class="nav-pill tv-focus" data-tab="tabQuran" tabindex="0">📖 القرآن الكريم</button>
+        <button class="nav-pill tv-focus" data-tab="tabDuas" tabindex="0">🤲 الأدعية والزيارات</button>
+        <button class="nav-pill tv-focus" data-tab="tabSongs" tabindex="0">🎵 الأغاني العراقية</button>
+        <button class="nav-pill tv-focus" data-tab="tabLatmiyat" tabindex="0">🏴 اللطميات والرواديد</button>
+        <button class="nav-pill tv-focus" data-tab="tabAllApps" tabindex="0">📱 كل التطبيقات</button>
+        <button class="nav-pill tv-focus" data-tab="tabBgKiller" tabindex="0">🛑 إيقاف التطبيقات</button>
+        <button class="nav-pill tv-focus" data-tab="tabPrayer" tabindex="0">🕌 صلاة الكوت</button>
+        <button class="nav-pill tv-focus" data-tab="tabCalendar" tabindex="0">📅 التقويم الهجري</button>
+        <button class="nav-pill tv-focus" data-tab="tabHolidays" tabindex="0">🇮🇶 العطل الرسمية</button>
+        <button class="nav-pill tv-focus" data-tab="tabFamily" tabindex="0">🕵️ برا السالفة</button>
+        <button class="nav-pill tv-focus" data-tab="tabSystem" tabindex="0">🔐 الصلاحيات والنظام</button>
+      </nav>
+    </aside>
+
+    <div class="settings-main">
+      <div class="settings-topbar">
+        <div style="font-weight:900;font-size:1.05rem;color:var(--accent);" id="settingsActiveTitle">⚡ عمل التلفاز الآن</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-action btn-primary tv-focus" id="btnQuickScreensaver" tabindex="0">🌙 تشغيل الاستراحة</button>
+          <button class="btn-action tv-focus" id="btnCloseSettings" tabindex="0">✕ إغلاق</button>
+        </div>
       </div>
-    </div>
 
-    <nav class="settings-nav-pills" id="settingsNavPills">
-      <button class="nav-pill tv-focus active" data-tab="tabMonitor" tabindex="0">⚡ عمل التلفاز الآن</button>
-      <button class="nav-pill tv-focus" data-tab="tabAppearance" tabindex="0">🎨 الساعة والمظهر</button>
-      <button class="nav-pill tv-focus" data-tab="tabScreensaver" tabindex="0">🌙 شاشات الاستراحة</button>
-      <button class="nav-pill tv-focus" data-tab="tabQuran" tabindex="0">📖 القرآن الكريم</button>
-      <button class="nav-pill tv-focus" data-tab="tabAllApps" tabindex="0">📱 كل التطبيقات</button>
-      <button class="nav-pill tv-focus" data-tab="tabBgKiller" tabindex="0">🛑 إيقاف التطبيقات</button>
-      <button class="nav-pill tv-focus" data-tab="tabPrayer" tabindex="0">🕌 صلاة الكوت</button>
-      <button class="nav-pill tv-focus" data-tab="tabCalendar" tabindex="0">📅 التقويم الهجري</button>
-      <button class="nav-pill tv-focus" data-tab="tabHolidays" tabindex="0">🇮🇶 العطل الرسمية</button>
-      <button class="nav-pill tv-focus" data-tab="tabFamily" tabindex="0">🎲 لمة العائلة</button>
-      <button class="nav-pill tv-focus" data-tab="tabSystem" tabindex="0">🔐 الصلاحيات والنظام</button>
-    </nav>
-
-    <div class="settings-body">
+      <div class="settings-body">
       <!-- TAB 1: عمل التلفاز الآن -->
       <div class="tab-pane" id="tabMonitor">
         <div class="monitor-cards">
@@ -607,27 +657,30 @@
       <div class="tab-pane" id="tabAppearance" style="display:none;">
         <div class="bento-grid">
           <div class="box">
-            <div class="box-title">1. تصاميم الساعة (8 أشكال)</div>
+            <div class="box-title">1. تصاميم الساعة الرئيسية (12 شكلاً فخماً)</div>
             <div class="chip-group" id="clockStyleChips">
               <button class="chip tv-focus" data-cstyle="mountain" tabindex="0">🏔️ وراء الجبل</button>
               <button class="chip tv-focus" data-cstyle="desert" tabindex="0">🏜️ الساعة الصحراوية</button>
-              <button class="chip tv-focus" data-cstyle="neon" tabindex="0">✨ النيون المفرّغ</button>
-              <button class="chip tv-focus" data-cstyle="flip" tabindex="0">🗂️ ساعة القلاب</button>
-              <button class="chip tv-focus" data-cstyle="vertical" tabindex="0">📏 العمودية الفخمة</button>
-              <button class="chip tv-focus" data-cstyle="glass" tabindex="0">🪟 البطاقة الزجاجية</button>
-              <button class="chip tv-focus" data-cstyle="classic" tabindex="0">🎬 الكلاسيكي</button>
               <button class="chip tv-focus" data-cstyle="analog" tabindex="0">🕰️ التناظرية الملكية</button>
+              <button class="chip tv-focus" data-cstyle="split-cinema" tabindex="0">🍿 السينمائية المقسومة</button>
+              <button class="chip tv-focus" data-cstyle="flip" tabindex="0">🗂️ ساعة القلاب</button>
+              <button class="chip tv-focus" data-cstyle="editorial" tabindex="0">📰 العنوان الفاخر</button>
+              <button class="chip tv-focus" data-cstyle="cyber-hud" tabindex="0">🛸 شاشة الطيار HUD</button>
+              <button class="chip tv-focus" data-cstyle="ring-dial" tabindex="0">⭕ الحلقة المضيئة</button>
+              <button class="chip tv-focus" data-cstyle="neon" tabindex="0">✨ النيون المفرّغ</button>
+              <button class="chip tv-focus" data-cstyle="vertical" tabindex="0">📏 العمودية الفخمة</button>
+              <button class="chip tv-focus" data-cstyle="glass" tabindex="0">🪟 البطاقة الكريستالية</button>
               <button class="chip tv-focus" data-cstyle="corner" tabindex="0">📌 الجانبي الهادئ</button>
             </div>
-            <div class="box-title">2. ألوان الساعة والواجهة</div>
+            <div class="box-title">2. ألوان الواجهة الفاخرة</div>
             <div class="chip-group" id="colorChips">
-              <button class="chip tv-focus" data-color="snow" tabindex="0">⚪ أبيض ناصع</button>
-              <button class="chip tv-focus" data-color="gold" tabindex="0">🟡 ذهبي ملكي</button>
-              <button class="chip tv-focus" data-color="sky" tabindex="0">🔵 سماوي</button>
-              <button class="chip tv-focus" data-color="emerald" tabindex="0">🟢 زمردي</button>
-              <button class="chip tv-focus" data-color="violet" tabindex="0">🟣 بنفسجي</button>
-              <button class="chip tv-focus" data-color="coral" tabindex="0">🔴 مرجاني</button>
-              <button class="chip tv-focus" data-color="silver" tabindex="0">⚙️ فضي</button>
+              <button class="chip tv-focus" data-color="crimson" tabindex="0">🔴 أحمر نتفلكس</button>
+              <button class="chip tv-focus" data-color="gold" tabindex="0">🟡 ذهبي شامبين</button>
+              <button class="chip tv-focus" data-color="snow" tabindex="0">⚪ تيتانيوم أبيض</button>
+              <button class="chip tv-focus" data-color="sky" tabindex="0">🔵 سيان هادئ</button>
+              <button class="chip tv-focus" data-color="emerald" tabindex="0">🟢 زمرد ملكي</button>
+              <button class="chip tv-focus" data-color="violet" tabindex="0">🟣 ياقوت ليلي</button>
+              <button class="chip tv-focus" data-color="coral" tabindex="0">🌸 روز كوارتز</button>
             </div>
           </div>
 
@@ -640,6 +693,8 @@
               <button class="chip tv-focus" data-font="amiri" tabindex="0">Amiri</button>
               <button class="chip tv-focus" data-font="readex" tabindex="0">Readex</button>
               <button class="chip tv-focus" data-font="ibm" tabindex="0">IBM</button>
+              <button class="chip tv-focus" data-font="almarai" tabindex="0">Almarai</button>
+              <button class="chip tv-focus" data-font="messiri" tabindex="0">El Messiri</button>
             </div>
             <div class="chip-group" id="themeChips">
               <button class="chip tv-focus" data-theme="glass" tabindex="0">سينمائي</button>
@@ -710,16 +765,18 @@
           <div class="box">
             <div class="box-title">1. اختر عالم شاشة الاستراحة (كل تصميم بمكان ساعة وقرآن وخلفية خاصة)</div>
             <div class="chip-group" id="ssStyleChips">
-              <button class="chip tv-focus" data-ss="desert" tabindex="0">🏜️ الصحراوي</button>
+              <button class="chip tv-focus" data-ss="cinematic-red" tabindex="0">🍿 السينما الحمراء</button>
               <button class="chip tv-focus" data-ss="mountain" tabindex="0">🏔️ وراء الجبل</button>
-              <button class="chip tv-focus" data-ss="ocean" tabindex="0">🌊 أعماق المحيط</button>
+              <button class="chip tv-focus" data-ss="desert" tabindex="0">🏜️ الصحراوي الذهبي</button>
+              <button class="chip tv-focus" data-ss="analog" tabindex="0">🕰️ القصر التناظري</button>
+              <button class="chip tv-focus" data-ss="artframe" tabindex="0">🏛️ المعرض الفني</button>
+              <button class="chip tv-focus" data-ss="royal" tabindex="0">👑 الديوان الملكي</button>
               <button class="chip tv-focus" data-ss="aurora" tabindex="0">🌌 الشفق القطبي</button>
+              <button class="chip tv-focus" data-ss="ocean" tabindex="0">🌊 أعماق المحيط</button>
               <button class="chip tv-focus" data-ss="cosmos" tabindex="0">✨ سماء النجوم</button>
-              <button class="chip tv-focus" data-ss="royal" tabindex="0">👑 القصر الملكي</button>
-              <button class="chip tv-focus" data-ss="analog" tabindex="0">🕰️ الساعة الملكية</button>
-              <button class="chip tv-focus" data-ss="artframe" tabindex="0">🏛️ الإطار الفني</button>
+              <button class="chip tv-focus" data-ss="split-news" tabindex="0">📺 النشرة الذكية</button>
+              <button class="chip tv-focus" data-ss="zen-minimal" tabindex="0">🍃 السكون التام</button>
               <button class="chip tv-focus" data-ss="gallery" tabindex="0">🖼️ معرض الطبيعة</button>
-              <button class="chip tv-focus" data-ss="dashboard" tabindex="0">🏠 لوحة البيت الذكية</button>
             </div>
             <div class="box-title">2. التشغيل التلقائي</div>
             <div class="chip-group" id="idleChips">
@@ -768,6 +825,59 @@
           <input class="chip" id="surahSearchInput" style="width:100%;text-align:start;background:rgba(0,0,0,0.35);" placeholder="🔍 ابحث عن اسم السورة..." />
         </div>
         <div class="surah-grid" id="surahGrid"></div>
+      </div>
+
+
+      <!-- TAB: الأدعية والزيارات -->
+      <div class="tab-pane" id="tabDuas" style="display:none;">
+        <div class="box" style="margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div class="box-title">🤲 الأدعية والزيارات (تحميل اختياري — نص + صوت لشاشة الاستراحة)</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);">اضغط «تحميل» لحفظ الدعاء، وبعدها يمكنك عرضه بشاشة الاستراحة أو حذفه بأي وقت.</div>
+            </div>
+            <button class="chip tv-focus" id="btnUseQuranSS" tabindex="0">📖 إرجاع الاستراحة للقرآن</button>
+          </div>
+        </div>
+        <div id="duasList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;"></div>
+      </div>
+
+      <!-- TAB: الأغاني العراقية -->
+      <div class="tab-pane" id="tabSongs" style="display:none;">
+        <div class="box" style="margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div class="box-title">🎵 الأغاني العراقية (تحميل اختياري لكل أغنية)</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);">كاظم الساهر، حسين الغزال، محمد عبد الجبار، حسام الرسام، نور الزين، سيف نبيل وغيرهم.</div>
+            </div>
+            <button class="chip tv-focus" id="btnStopAudio1" tabindex="0">⏹️ إيقاف الصوت</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="chip" id="customSongTitle" style="flex:1;min-width:140px;text-align:start;background:rgba(0,0,0,0.35);" placeholder="اسم الأغنية..." />
+            <input class="chip" id="customSongUrl" style="flex:2;min-width:180px;text-align:start;background:rgba(0,0,0,0.35);" placeholder="رابط MP3 مباشر (اختياري)..." />
+            <button class="btn-action btn-primary tv-focus" id="btnAddCustomSong" tabindex="0">➕ إضافة وتحميل</button>
+          </div>
+        </div>
+        <div id="songsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;"></div>
+      </div>
+
+      <!-- TAB: اللطميات والرواديد -->
+      <div class="tab-pane" id="tabLatmiyat" style="display:none;">
+        <div class="box" style="margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div class="box-title">🏴 اللطميات والرواديد (تحميل اختياري لكل قصيدة)</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);">باسم الكربلائي، مرتضى حرب، محمد الحلفي، قحطان البديري، عمار الكناني، مسلم الوائلي وغيرهم.</div>
+            </div>
+            <button class="chip tv-focus" id="btnStopAudio2" tabindex="0">⏹️ إيقاف الصوت</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="chip" id="customLatTitle" style="flex:1;min-width:140px;text-align:start;background:rgba(0,0,0,0.35);" placeholder="اسم القصيدة والرادود..." />
+            <input class="chip" id="customLatUrl" style="flex:2;min-width:180px;text-align:start;background:rgba(0,0,0,0.35);" placeholder="رابط MP3 مباشر (اختياري)..." />
+            <button class="btn-action btn-primary tv-focus" id="btnAddCustomLat" tabindex="0">➕ إضافة وتحميل</button>
+          </div>
+        </div>
+        <div id="latmiyatList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;"></div>
       </div>
 
       <!-- TAB 5: كل التطبيقات -->
@@ -833,14 +943,8 @@
         <div id="holidaysList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;"></div>
       </div>
 
-      <!-- TAB 8: لمة العائلة -->
+      <!-- TAB 8: برا السالفة (14 قسماً) -->
       <div class="tab-pane" id="tabFamily" style="display:none;">
-        <div class="chip-group" id="gamesTabs" style="margin-bottom:12px;">
-          <button class="chip tv-focus active" data-game="salfa" tabindex="0">🕵️ برا السالفة</button>
-          <button class="chip tv-focus" data-game="xo" tabindex="0">❌⭕ لعبة إكس أو</button>
-          <button class="chip tv-focus" data-game="memory" tabindex="0">🧠 تحدي الذاكرة</button>
-          <button class="chip tv-focus" data-game="quiz" tabindex="0">💡 أسئلة ثقافية</button>
-        </div>
         <div class="game-stage" id="gameStage"></div>
       </div>
 
@@ -870,6 +974,7 @@
             <button class="btn-action btn-danger tv-focus" id="btnExitToGoogleTV" tabindex="0">📺 الخروج إلى Google TV</button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -931,7 +1036,7 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = 'muntadhar_tv_v8_state';
+  const STORAGE_KEY = 'muntadhar_tv_v10_state';
   const WIZARD_KEY = 'muntadhar_perm_wizard_v6';
 
   const WALLPAPERS = [
@@ -965,7 +1070,9 @@
 
   const FONTS = {
     cairo: "'Cairo', sans-serif", tajawal: "'Tajawal', sans-serif", changa: "'Changa', sans-serif",
-    amiri: "'Amiri', serif", readex: "'Readex Pro', sans-serif", ibm: "'IBM Plex Sans Arabic', sans-serif"
+    amiri: "'Amiri', serif", readex: "'Readex Pro', sans-serif", ibm: "'IBM Plex Sans Arabic', sans-serif",
+    almarai: "'Almarai', sans-serif",
+    messiri: "'El Messiri', serif"
   };
 
   const ALL_SURAHS = [
@@ -1007,17 +1114,21 @@
   };
 
   const SALFA_CATEGORIES = {
-    'أكلات عراقية': ['مسكوف', 'دولمة', 'كبة موصل', 'تمن وقيمة', 'باجة', 'تكه وشوي', 'فلافل'],
-    'مدن ومحافظات': ['الكوت', 'بغداد', 'البصرة', 'النجف', 'كربلاء', 'أربيل', 'الموصل'],
-    'أفلام ومسلسلات': ['الرسالة', 'باب الحارة', 'المختار الثقفي', 'سبايدرمان', 'توم وجيري']
+    '⚽ لواعيب كرة قدم': ['ميسي', 'رونالدو', 'محمد صلاح', 'مبابي', 'هالاند', 'نيمار', 'بنزيما', 'مودريتش', 'بيلينغهام', 'فينيسيوس', 'يونس محمود', 'أيمن حسين', 'علي جاسم', 'مهند علي ميمي', 'زيدان', 'دي بروين'],
+    '🌍 دول العالم': ['العراق', 'السعودية', 'الإمارات', 'مصر', 'تركيا', 'إسبانيا', 'البرازيل', 'اليابان', 'ألمانيا', 'فرنسا', 'قطر', 'الأردن', 'إيطاليا', 'المغرب', 'كوريا الجنوبية', 'إنكلترا'],
+    '🏙️ مدن عالمية': ['بغداد', 'دبي', 'إسطنبول', 'لندن', 'باريس', 'طوكيو', 'القاهرة', 'مكة المكرمة', 'الدوحة', 'روما', 'مدريد', 'نيويورك', 'بيروت', 'عمّان', 'أربيل'],
+    '🇮🇶 محافظات العراق': ['واسط', 'بغداد', 'البصرة', 'النجف', 'كربلاء', 'بابل', 'أربيل', 'نينوى', 'السليمانية', 'الأنبار', 'ذي قار', 'ميسان', 'ديالى', 'كركوك', 'صلاح الدين', 'القادسية', 'المثنى', 'دهوك'],
+    '🍲 أكلات عراقية وعربية': ['مسگوف', 'دولمة', 'باچة', 'تمن وقيمة', 'برياني', 'كباب عراقي', 'تشريب', 'مقلوبة', 'مندي', 'كبة حلب', 'قوزي', 'فلافل', 'شاورما', 'كشري', 'ملوخية'],
+    '📺 مسلسلات عراقية': ['ذئاب الليل', 'عالم الست وهيبة', 'حامض حلو', 'بنج عام', 'خان الذهب', 'بيت الطين', 'أم بديلة', 'الفندق', 'كمامات وطن', 'ألماس', 'سايق الستوتة', 'وطن', 'الكاسر', 'تحت سماء واحدة'],
+    '🛋️ أغراض البيت': ['ثلاجة', 'مكيف', 'تلفاز', 'غسالة', 'قنفات', 'بردة', 'سجاد', 'طباخ', 'مكنسة', 'مروحة', 'سرير', 'كنتور', 'مرآة', 'طاولة', 'سخان'],
+    '🛒 أغراض سوبر ماركت': ['حليب', 'جبن', 'شاي', 'شكر', 'زيت', 'طحين', 'تمن', 'معجون طماطة', 'صابون', 'شامبو', 'عصير', 'بسكت', 'شوكولاتة', 'بيض', 'دجاج'],
+    '🚗 سيارات': ['تويوتا', 'مرسيدس', 'بي إم دبليو', 'كيا', 'هيونداي', 'نيسان', 'لاندكروزر', 'كامري', 'تشارجر', 'بورش', 'تسلا', 'فورد', 'هوندا', 'جيب'],
+    '🦁 حيوانات': ['أسد', 'نمر', 'صقر', 'جمل', 'حصان', 'ذئب', 'فيل', 'زرافة', 'دولفين', 'قط', 'بومة', 'نسر', 'غزال', 'أرنب'],
+    '📱 تطبيقات ومواقع': ['يوتيوب', 'تيك توك', 'إنستغرام', 'فيسبوك', 'واتساب', 'تيليغرام', 'نتفلكس', 'جوجل', 'سناب شات', 'سبوتيفاي', 'إكس تويتر'],
+    '👔 مهن ووظائف': ['طبيب', 'مهندس', 'معلم', 'طيار', 'شرطي', 'مبرمج', 'خباز', 'حلاق', 'سائق', 'محامي', 'صيدلي', 'نجار', 'مصور'],
+    '🍎 فواكه وخضروات': ['رقي', 'بطيخ', 'رمان', 'تمر', 'برتقال', 'تفاح', 'موز', 'عنب', 'فراولة', 'خيار', 'طماطة', 'باذنجان', 'ليمون'],
+    '🏖️ أماكن عامة': ['مستشفى', 'مدرسة', 'مطار', 'مول', 'مطعم', 'ملعب', 'جامع', 'حديقة', 'محطة وقود', 'مصرف', 'فندق', 'مكتبة']
   };
-
-  const QUIZ_QUESTIONS = [
-    { q: 'ما هي عاصمة محافظة واسط؟', opts: ['الحي', 'الكوت', 'الصويرة', 'النعمانية'], ans: 1 },
-    { q: 'ما هي أطول سورة في القرآن الكريم؟', opts: ['آل عمران', 'النساء', 'البقرة', 'المائدة'], ans: 2 },
-    { q: 'ما هو الكوكب الأكبر في المجموعة الشمسية؟', opts: ['زحل', 'المشتري', 'الأرض', 'المريخ'], ans: 1 },
-    { q: 'كم عدد ركعات صلاة الفجر؟', opts: ['ركعتان', '3 ركعات', '4 ركعات', 'ركعة واحدة'], ans: 0 }
-  ];
 
   let state = loadState();
   let allTvApps = [...DEFAULT_APPS];
@@ -1041,14 +1152,67 @@
   ];
 
   const ANIM_WALLPAPERS = [
-    { id: 'aurora-flow', name: '🌌 شفق قطبي متحرك', bg: 'linear-gradient(135deg,#042f2e,#0f172a)' },
-    { id: 'ocean-waves', name: '🌊 أمواج المحيط', bg: 'linear-gradient(135deg,#0c4a6e,#020617)' },
-    { id: 'starlight', name: '✨ نجوم المجرة', bg: 'linear-gradient(135deg,#1e1b4b,#09090b)' },
-    { id: 'fireplace', name: '🔥 مدفأة دافئة', bg: 'linear-gradient(135deg,#450a0a,#1c1917)' },
-    { id: 'rain-night', name: '🌧️ مطر الليل الهادئ', bg: 'linear-gradient(135deg,#0f172a,#1e293b)' },
-    { id: 'sunset-clouds', name: '🌅 سحب الغروب', bg: 'linear-gradient(135deg,#431407,#31102f)' },
-    { id: 'cyber-neon', name: '⚡ أضواء سينمائية', bg: 'linear-gradient(135deg,#3b0764,#083344)' },
-    { id: 'jasmine-breeze', name: '🌿 نسيم الياسمين', bg: 'linear-gradient(135deg,#064e3b,#1c1917)' }
+    { id: 'fireplace', name: '🔥 نار المدفأة المتحركة', bg: 'linear-gradient(135deg,#450a0a,#1c1917)' },
+    { id: 'rain-night', name: '🌧️ أمطار الليل المتحركة', bg: 'linear-gradient(135deg,#0f172a,#1e293b)' },
+    { id: 'snowfall', name: '❄️ تساقط الثلوج الهادئ', bg: 'linear-gradient(135deg,#0f172a,#334155)' },
+    { id: 'waterfall', name: '💧 شلال الطبيعة المتحرك', bg: 'linear-gradient(135deg,#064e3b,#0c4a6e)' },
+    { id: 'starlight', name: '✨ نجوم المجرة المتلألئة', bg: 'linear-gradient(135deg,#1e1b4b,#09090b)' },
+    { id: 'aurora-flow', name: '🌌 الشفق القطبي المتحرك', bg: 'linear-gradient(135deg,#042f2e,#0f172a)' },
+    { id: 'ocean-waves', name: '🌊 أمواج المحيط الهادئة', bg: 'linear-gradient(135deg,#0c4a6e,#020617)' },
+    { id: 'jasmine-breeze', name: '🌸 بتلات الياسمين المتحركة', bg: 'linear-gradient(135deg,#064e3b,#1c1917)' }
+  ];
+
+  const DUAS_CATALOG = [
+    { id: 'dua_sabah', title: 'دعاء الصباح', sub: 'أمير المؤمنين علي (ع)', q: 'دعاء الصباح', lines: ['اللَّهُمَّ يَا مَنْ دَلَعَ لِسَانَ الصَّبَاحِ بِنُطْقِ تَبَلُّجِهِ', 'وَسَرَّحَ قِطَعَ اللَّيْلِ الْمُظْلِمِ بِغَيَاهِبِ تَلَجْلُجِهِ', 'وَأَتْقَنَ صُنْعَ الْفَلَكِ الدَّوَّارِ فِي مَقَادِيرِ تَبَرُّجِهِ', 'وَشَعْشَعَ ضِيَاءَ الشَّمْسِ بِنُورِ تَأَجُّجِهِ'] },
+    { id: 'dua_kumayl', title: 'دعاء كميل', sub: 'مناجاة ليلة الجمعة', q: 'دعاء كميل', lines: ['اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ', 'وَبِقُوَّتِكَ الَّتِي قَهَرْتَ بِهَا كُلَّ شَيْءٍ', 'يَا مَنِ اسْمُهُ دَوَاءٌ وَذِكْرُهُ شِفَاءٌ وَطَاعَتُهُ غِنًى', 'ارْحَمْ مَنْ رَأْسُ مَالِهِ الرَّجَاءُ وَسِلَاحُهُ الْبُكَاءُ'] },
+    { id: 'ziyarat_ashura', title: 'زيارة عاشوراء', sub: 'الإمام الحسين (ع)', q: 'زيارة عاشوراء', lines: ['السَّلَامُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ', 'السَّلَامُ عَلَيْكَ يَا بْنَ رَسُولِ اللَّهِ', 'السَّلَامُ عَلَيْكَ يَا بْنَ أَمِيرِ الْمُؤْمِنِينَ وَابْنَ سَيِّدِ الْوَصِيِّينَ', 'أَشْهَدُ أَنَّكَ قَدْ أَقَمْتَ الصَّلَاةَ وَآتَيْتَ الزَّكَاةَ'] },
+    { id: 'dua_tawassul', title: 'دعاء التوسل', sub: 'ليلة الأربعاء', q: 'دعاء التوسل', lines: ['اللَّهُمَّ إِنِّي أَسْأَلُكَ وَأَتَوَجَّهُ إِلَيْكَ بِنَبِيِّكَ نَبِيِّ الرَّحْمَةِ', 'يَا أَبَا الْقَاسِمِ يَا رَسُولَ اللَّهِ يَا إِمَامَ الرَّحْمَةِ', 'إِنَّا تَوَجَّهْنَا وَاسْتَشْفَعْنَا وَتَوَسَّلْنَا بِكَ إِلَى اللَّهِ', 'يَا وَجِيهاً عِنْدَ اللَّهِ اشْفَعْ لَنَا عِنْدَ اللَّهِ'] },
+    { id: 'dua_nudba', title: 'دعاء الندبة', sub: 'يوم الجمعة والأعياد', q: 'دعاء الندبة', lines: ['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ وَصَلَّى اللَّهُ عَلَى سَيِّدِنَا مُحَمَّدٍ', 'أَيْنَ بَقِيَّةُ اللَّهِ الَّتِي لَا تَخْلُو مِنَ الْعِتْرَةِ الْهَادِيَةِ', 'أَيْنَ الْمُعَدُّ لِقَطْعِ دَابِرِ الظَّلَمَةِ', 'مَتَى تَرَانَا وَنَرَاكَ وَقَدْ نَشَرْتَ لِوَاءَ النَّصْرِ تُرَى'] },
+    { id: 'dua_ahd', title: 'دعاء العهد', sub: 'كل صباح', q: 'دعاء العهد', lines: ['اللَّهُمَّ رَبَّ النُّورِ الْعَظِيمِ وَرَبَّ الْكُرْسِيِّ الرَّفِيعِ', 'اللَّهُمَّ إِنِّي أُجَدِّدُ لَهُ فِي صَبِيحَةِ يَوْمِي هَذَا عَهْداً وَعَقْداً وَبَيْعَةً لَهُ فِي عُنُقِي', 'اللَّهُمَّ اجْعَلْنِي مِنْ أَنْصَارِهِ وَأَعْوَانِهِ وَالذَّابِّينَ عَنْهُ'] },
+    { id: 'dua_faraj', title: 'دعاء الفرج', sub: 'اللهم كن لوليك', q: 'دعاء الفرج', lines: ['اللَّهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ صَلَوَاتُكَ عَلَيْهِ وَعَلَى آبَائِهِ', 'فِي هَذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ', 'وَلِيّاً وَحَافِظاً وَقَائِداً وَنَاصِراً وَدَلِيلاً وَعَيْناً', 'حَتَّى تُسْكِنَهُ أَرْضَكَ طَوْعاً وَتُمَتِّعَهُ فِيهَا طَوِيلاً'] },
+    { id: 'ziyarat_amin', title: 'زيارة أمين الله', sub: 'أمير المؤمنين (ع)', q: 'زيارة أمين الله', lines: ['السَّلَامُ عَلَيْكَ يَا أَمِينَ اللَّهِ فِي أَرْضِهِ وَحُجَّتَهُ عَلَى عِبَادِهِ', 'أَشْهَدُ أَنَّكَ جَاهَدْتَ فِي اللَّهِ حَقَّ جِهَادِهِ', 'اللَّهُمَّ اجْعَلْ نَفْسِي مُطْمَئِنَّةً بِقَدَرِكَ رَاضِيَةً بِقَضَائِكَ'] },
+    { id: 'dua_week_all', title: 'أدعية أيام الأسبوع', sub: 'السبت إلى الجمعة', q: 'دعاء ايام الاسبوع', lines: ['السبت: بِسْمِ اللَّهِ كَلِمَةُ الْمُعْتَصِمِينَ وَمَقَالَةُ الْمُتَحَرِّزِينَ', 'الأحد: بِسْمِ اللَّهِ الَّذِي لَا أَرْجُو إِلَّا فَضْلَهُ وَلَا أَخْشَى إِلَّا عَدْلَهُ', 'الإثنين: الْحَمْدُ لِلَّهِ الَّذِي لَمْ يُشْهِدْ أَحَداً حِينَ فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ', 'الثلاثاء: الْحَمْدُ لِلَّهِ وَالْحَمْدُ حَقُّهُ كَمَا يَسْتَحِقُّهُ حَمْداً كَثِيراً', 'الأربعاء: الْحَمْدُ لِلَّهِ الَّذِي جَعَلَ اللَّيْلَ لِبَاساً وَالنَّوْمَ سُبَاتاً', 'الخميس: الْحَمْدُ لِلَّهِ الَّذِي أَذْهَبَ اللَّيْلَ مُظْلِماً بِقُدْرَتِهِ', 'الجمعة: الْحَمْدُ لِلَّهِ الْأَوَّلِ قَبْلَ الْإِنْشَاءِ وَالْإِحْيَاءِ'] },
+    { id: 'dua_simat', title: 'دعاء السمات', sub: 'آخر ساعة من الجمعة', q: 'دعاء السمات', lines: ['اللَّهُمَّ إِنِّي أَسْأَلُكَ بِاسْمِكَ الْعَظِيمِ الْأَعْظَمِ الْأَعَزِّ الْأَجَلِّ الْأَكْرَمِ', 'أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ أَنْ تُصَلِّيَ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ'] }
+  ];
+
+  const IRAQI_SONGS = [
+    { id: 'song_kadhim1', title: 'زيديني عشقاً', artist: 'كاظم الساهر', q: 'كاظم الساهر زيديني عشقا' },
+    { id: 'song_kadhim2', title: 'مدرسة الحب', artist: 'كاظم الساهر', q: 'كاظم الساهر مدرسة الحب' },
+    { id: 'song_kadhim3', title: 'ها حبيبي', artist: 'كاظم الساهر', q: 'كاظم الساهر ها حبيبي' },
+    { id: 'song_kadhim4', title: 'أنا وليلى', artist: 'كاظم الساهر', q: 'كاظم الساهر انا وليلى' },
+    { id: 'song_ghazal1', title: 'ما أريدك', artist: 'حسين الغزال', q: 'حسين الغزال' },
+    { id: 'song_ghazal2', title: 'يا غالي', artist: 'حسين الغزال', q: 'حسين الغزال يا غالي' },
+    { id: 'song_ghazal3', title: 'حيل أذوني', artist: 'حسين الغزال', q: 'حسين الغزال حيل اذوني' },
+    { id: 'song_mj1', title: 'أحبك', artist: 'محمد عبد الجبار', q: 'محمد عبد الجبار' },
+    { id: 'song_mj2', title: 'وين أروح', artist: 'محمد عبد الجبار', q: 'محمد عبد الجبار وين اروح' },
+    { id: 'song_mj3', title: 'ما نسيتك', artist: 'محمد عبد الجبار', q: 'محمد عبد الجبار ما نسيتك' },
+    { id: 'song_hussam1', title: 'عراق الخير', artist: 'حسام الرسام', q: 'حسام الرسام' },
+    { id: 'song_hussam2', title: 'صح النوم', artist: 'حسام الرسام', q: 'حسام الرسام صح النوم' },
+    { id: 'song_hussam3', title: 'وينك يا غالي', artist: 'حسام الرسام', q: 'حسام الرسام وينك' },
+    { id: 'song_noor1', title: 'قافل', artist: 'نور الزين', q: 'نور الزين قافل' },
+    { id: 'song_noor2', title: 'ما أرجع', artist: 'نور الزين', q: 'نور الزين' },
+    { id: 'song_saif1', title: 'عشق موت', artist: 'سيف نبيل', q: 'سيف نبيل' },
+    { id: 'song_mahmoud1', title: 'عاشق مجنون', artist: 'محمود التركي', q: 'محمود التركي' },
+    { id: 'song_aseel1', title: 'سر الحياة', artist: 'أصيل هميم', q: 'اصيل هميم' },
+    { id: 'song_rahma1', title: 'وعد مني', artist: 'رحمة رياض', q: 'رحمة رياض' }
+  ];
+
+  const LATMIYAT_LIST = [
+    { id: 'lat_basim1', title: 'شد عليهم بو فاضل', artist: 'باسم الكربلائي', q: 'باسم الكربلائي شد عليهم' },
+    { id: 'lat_basim2', title: 'قارورة', artist: 'باسم الكربلائي', q: 'باسم الكربلائي قارورة' },
+    { id: 'lat_basim3', title: 'أواعد همومك', artist: 'باسم الكربلائي', q: 'باسم الكربلائي اواهد همومك' },
+    { id: 'lat_basim4', title: 'تمنيت', artist: 'باسم الكربلائي', q: 'باسم الكربلائي تمنيت' },
+    { id: 'lat_basim5', title: 'خطار إجاني', artist: 'باسم الكربلائي', q: 'باسم الكربلائي خطار اجاني' },
+    { id: 'lat_basim6', title: 'أمي قبلة', artist: 'باسم الكربلائي', q: 'باسم الكربلائي امي قبلة' },
+    { id: 'lat_basim7', title: 'يا لثارات الحسين', artist: 'باسم الكربلائي', q: 'باسم الكربلائي' },
+    { id: 'lat_murtaza1', title: 'يا غريب', artist: 'مرتضى حرب', q: 'مرتضى حرب' },
+    { id: 'lat_murtaza2', title: 'يبن أمي', artist: 'مرتضى حرب', q: 'مرتضى حرب يبن امي' },
+    { id: 'lat_halfi1', title: 'زينب تندب', artist: 'محمد الحلفي', q: 'محمد الحلفي' },
+    { id: 'lat_halfi2', title: 'يا عباس', artist: 'محمد الحلفي', q: 'محمد الحلفي يا عباس' },
+    { id: 'lat_qahtan1', title: 'دمعة رقية', artist: 'قحطان البديري', q: 'قحطان البديري' },
+    { id: 'lat_ammar1', title: 'طاحت الراية', artist: 'عمار الكناني', q: 'عمار الكناني' },
+    { id: 'lat_muslim1', title: 'يا كافلي', artist: 'مسلم الوائلي', q: 'مسلم الوائلي' },
+    { id: 'lat_haider1', title: 'نادت الحوراء', artist: 'حيدر البياتي', q: 'حيدر البياتي' }
   ];
 
   let tvInputsList = [
@@ -1057,6 +1221,215 @@
     { id: 'hdmi3', label: 'HDMI 3', isFallback: true },
     { id: 'av', label: 'AV', isFallback: true }
   ];
+
+
+  let animCanvasRaf = null, animParticles = [], animLastFrame = 0, activePlayingId = '';
+  let cachedAudioIds = new Set();
+  if (window.AndroidTVBridge?.getCachedAudioTracks) {
+    try { cachedAudioIds = new Set(JSON.parse(window.AndroidTVBridge.getCachedAudioTracks())); } catch (e) {}
+  }
+
+  function stopAnimCanvas() {
+    if (animCanvasRaf) { cancelAnimationFrame(animCanvasRaf); animCanvasRaf = null; }
+    const c = document.getElementById('animWpCanvas');
+    if (c) c.classList.remove('active');
+  }
+
+  function startAnimCanvas(mode) {
+    stopAnimCanvas();
+    if (!mode) return;
+    const c = document.getElementById('animWpCanvas');
+    if (!c) return;
+    c.classList.add('active');
+    const ctx = c.getContext('2d');
+    const resize = () => { c.width = Math.min(window.innerWidth, 960); c.height = Math.min(window.innerHeight, 540); };
+    resize();
+    const W = c.width, H = c.height;
+    const count = mode === 'rain-night' || mode === 'waterfall' ? 52 : 38;
+    animParticles = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1.2 + Math.random() * 2.8,
+      vy: mode === 'rain-night' || mode === 'waterfall' ? (5 + Math.random() * 5) : mode === 'fireplace' ? -(1.2 + Math.random() * 2.2) : (0.5 + Math.random() * 1.4),
+      vx: mode === 'rain-night' ? -1.4 : (Math.random() - 0.5) * 0.9,
+      a: 0.25 + Math.random() * 0.65
+    }));
+    let phase = 0;
+    const tick = (ts) => {
+      animCanvasRaf = requestAnimationFrame(tick);
+      if (document.hidden || document.getElementById('settingsScreen').classList.contains('open')) return;
+      if (ts - animLastFrame < 33) return; // Cap 30fps for zero TV heat!
+      animLastFrame = ts;
+      phase += 0.03;
+      ctx.clearRect(0, 0, W, H);
+
+      if (mode === 'aurora-flow' || mode === 'ocean-waves') {
+        for (let w = 0; w < 3; w++) {
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          for (let x = 0; x <= W; x += 40) {
+            const base = mode === 'aurora-flow' ? H * (0.28 + w * 0.14) : H * (0.68 + w * 0.09);
+            const y = base + Math.sin(x * 0.008 + phase + w * 1.3) * 28;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+          ctx.fillStyle = mode === 'aurora-flow'
+            ? (w === 0 ? 'rgba(16,185,129,0.14)' : w === 1 ? 'rgba(56,189,248,0.12)' : 'rgba(168,85,247,0.1)')
+            : (w === 0 ? 'rgba(14,165,233,0.18)' : 'rgba(2,132,199,0.15)');
+          ctx.fill();
+        }
+        return;
+      }
+
+      for (const p of animParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.x < 0) p.x = W;
+        if (p.x > W) p.x = 0;
+
+        if (mode === 'rain-night' || mode === 'waterfall') {
+          ctx.strokeStyle = mode === 'rain-night' ? `rgba(147,197,253,${p.a})` : `rgba(186,230,253,${p.a})`;
+          ctx.lineWidth = mode === 'waterfall' ? 2.2 : 1.3;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 2, p.y + 14); ctx.stroke();
+        } else if (mode === 'fireplace') {
+          ctx.fillStyle = p.r > 2.6 ? `rgba(251,146,60,${p.a})` : `rgba(239,68,68,${p.a})`;
+          ctx.beginPath(); ctx.arc(p.x + Math.sin(phase + p.y * 0.03) * 6, p.y, p.r * 1.4, 0, Math.PI * 2); ctx.fill();
+        } else if (mode === 'snowfall') {
+          ctx.fillStyle = `rgba(255,255,255,${p.a})`;
+          ctx.beginPath(); ctx.arc(p.x + Math.sin(phase + p.y * 0.02) * 8, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else if (mode === 'starlight') {
+          const tw = 0.3 + 0.7 * Math.abs(Math.sin(phase * 1.5 + p.x));
+          ctx.fillStyle = `rgba(224,231,255,${tw})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(253,230,138,${p.a * 0.7})`;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.5, p.r * 0.8, phase, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    };
+    animCanvasRaf = requestAnimationFrame(tick);
+  }
+
+  window.onAudioDownloadDone = function (trackId, ok, msg) {
+    if (ok) cachedAudioIds.add(trackId);
+    showToast(msg || (ok ? 'تم التحميل!' : 'فشل التحميل'));
+    if (activeSettingsTab === 'tabDuas') renderDuasTab();
+    if (activeSettingsTab === 'tabSongs') renderTrackCatalog('songsList', [...(state.customSongs || []), ...IRAQI_SONGS]);
+    if (activeSettingsTab === 'tabLatmiyat') renderTrackCatalog('latmiyatList', [...(state.customLats || []), ...LATMIYAT_LIST]);
+  };
+
+  function renderDuasTab() {
+    const box = document.getElementById('duasList'); if (!box) return;
+    preserveFocus(box, () => {
+      box.innerHTML = '';
+      const dl = state.downloadedDuas || [];
+      DUAS_CATALOG.forEach(d => {
+        const isDl = dl.includes(d.id);
+        const isActive = state.ssContentMode === 'dua' && state.activeDuaId === d.id;
+        const row = document.createElement('div');
+        row.className = `track-row ${isDl ? 'downloaded' : ''} ${isActive ? 'playing' : ''}`;
+        row.innerHTML = `<div>
+          <div style="font-weight:900;font-size:0.95rem;">🤲 ${d.title}</div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);">${d.sub} · ${isDl ? 'محمّل وجاهز' : 'يتطلب تحميل'}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="chip tv-focus ${isActive ? 'active' : ''}" data-fkey="dua-act-${d.id}" tabindex="0">${isDl ? (isActive ? '✓ بالاستراحة' : '🌙 عرض') : '⬇️ تحميل'}</button>
+          ${isDl ? `<button class="chip tv-focus" data-fkey="dua-del-${d.id}" style="border-color:#ef4444;color:#fca5a5;" tabindex="0">🗑️</button>` : ''}
+        </div>`;
+        const btns = row.querySelectorAll('button');
+        btns[0].addEventListener('click', () => {
+          playUISound('click');
+          if (!isDl) {
+            state.downloadedDuas = [...dl, d.id];
+            state.activeDuaId = d.id;
+            state.ssContentMode = 'dua';
+            saveState();
+            if (window.AndroidTVBridge?.downloadAudioTrack && !cachedAudioIds.has(d.id)) {
+              showToast(`جاري تحميل ${d.title}...`);
+              window.AndroidTVBridge.downloadAudioTrack(d.id, d.q, '');
+            } else showToast(`تم تحميل ${d.title}!`);
+            renderDuasTab();
+          } else {
+            state.activeDuaId = d.id; state.ssContentMode = 'dua'; saveState();
+            if (cachedAudioIds.has(d.id)) { window.AndroidTVBridge?.playCachedTrack(d.id); activePlayingId = d.id; }
+            renderDuasTab();
+            showToast(`تم تعيين ${d.title} لشاشة الاستراحة`);
+          }
+        });
+        if (btns[1]) {
+          btns[1].addEventListener('click', () => {
+            playUISound('click');
+            state.downloadedDuas = (state.downloadedDuas || []).filter(x => x !== d.id);
+            if (state.activeDuaId === d.id) { state.activeDuaId = ''; state.ssContentMode = 'quran'; }
+            saveState();
+            window.AndroidTVBridge?.deleteAudioTrack(d.id);
+            cachedAudioIds.delete(d.id);
+            renderDuasTab();
+            showToast(`تم حذف ${d.title}`);
+          });
+        }
+        box.appendChild(row);
+      });
+    });
+  }
+
+  function renderTrackCatalog(containerId, items) {
+    const box = document.getElementById(containerId); if (!box) return;
+    preserveFocus(box, () => {
+      box.innerHTML = '';
+      items.forEach(t => {
+        const isDl = cachedAudioIds.has(t.id);
+        const isPlay = activePlayingId === t.id;
+        const row = document.createElement('div');
+        row.className = `track-row ${isDl ? 'downloaded' : ''} ${isPlay ? 'playing' : ''}`;
+        row.innerHTML = `<div>
+          <div style="font-weight:900;font-size:0.94rem;">${escapeHtml(t.title)}</div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(t.artist)} · ${isDl ? 'محفوظ بالتلفاز' : 'اضغط تحميل'}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="chip tv-focus ${isPlay ? 'active' : ''}" data-fkey="trk-act-${t.id}" tabindex="0">${isDl ? (isPlay ? '⏹️ إيقاف' : '▶️ تشغيل') : '⬇️ تحميل'}</button>
+          ${isDl ? `<button class="chip tv-focus" data-fkey="trk-del-${t.id}" style="border-color:#ef4444;color:#fca5a5;" tabindex="0">🗑️</button>` : ''}
+        </div>`;
+        const btns = row.querySelectorAll('button');
+        btns[0].addEventListener('click', () => {
+          playUISound('click');
+          if (!isDl) {
+            if (window.AndroidTVBridge?.downloadAudioTrack) {
+              showToast(`جاري تحميل ${t.title}...`);
+              window.AndroidTVBridge.downloadAudioTrack(t.id, t.q || `${t.artist} ${t.title}`, t.url || '');
+            } else {
+              cachedAudioIds.add(t.id);
+              renderTrackCatalog(containerId, items);
+              showToast(`تم تحميل ${t.title} (محاكاة)`);
+            }
+          } else if (isPlay) {
+            window.AndroidTVBridge?.stopCachedTrack();
+            activePlayingId = '';
+            renderTrackCatalog(containerId, items);
+          } else {
+            window.AndroidTVBridge?.playCachedTrack(t.id);
+            activePlayingId = t.id;
+            renderTrackCatalog(containerId, items);
+            showToast(`يتم الآن تشغيل: ${t.title}`);
+          }
+        });
+        if (btns[1]) {
+          btns[1].addEventListener('click', () => {
+            playUISound('click');
+            if (activePlayingId === t.id) activePlayingId = '';
+            window.AndroidTVBridge?.deleteAudioTrack(t.id);
+            cachedAudioIds.delete(t.id);
+            renderTrackCatalog(containerId, items);
+            showToast(`تم حذف ${t.title}`);
+          });
+        }
+        box.appendChild(row);
+      });
+    });
+  }
 
   function loadAndRenderTvInputs() {
     if (window.AndroidTVBridge?.getTvInputs) {
@@ -1103,23 +1476,35 @@
       ANIM_WALLPAPERS.forEach(aw => {
         const isDl = dl.includes(aw.id);
         const isActive = state.animWp === aw.id;
+        const wrap = document.createElement('div');
+        wrap.style.display = 'flex'; wrap.style.flexDirection = 'column'; wrap.style.gap = '4px';
         const btn = document.createElement('button');
         btn.className = `wp-thumb tv-focus ${isActive ? 'active' : ''}`;
         btn.tabIndex = 0; btn.setAttribute('data-fkey', `awp-${aw.id}`);
         btn.style.background = aw.bg;
-        btn.innerHTML = `<div style="text-align:center;"><div>${aw.name}</div><div style="font-size:0.68rem;color:${isActive?'#34d399':isDl?'#fde68a':'#cbd5e1'};">${isActive?'✓ مفعّلة':isDl?'جاهزة (تفعيل)':'⬇️ تحميل مجاني'}</div></div>`;
+        btn.innerHTML = `<div style="text-align:center;"><div>${aw.name}</div><div style="font-size:0.68rem;color:${isActive?'#34d399':isDl?'#fde68a':'#cbd5e1'};">${isActive?'✓ مفعّلة':isDl?'محمّلة (تفعيل)':'⬇️ تحميل'}</div></div>`;
         btn.addEventListener('click', () => {
           playUISound('click');
-          if (!isDl) {
-            state.downloadedAnimWps = [...dl, aw.id];
-            showToast(`تم تحميل ${aw.name} وتفعيلها!`);
-          } else {
-            showToast(`تم تفعيل ${aw.name}`);
-          }
-          state.animWp = aw.id;
-          saveState(); applyAppearance(); renderAnimWallpapersGrid();
+          if (!isDl) { state.downloadedAnimWps = [...dl, aw.id]; showToast(`تم تحميل ${aw.name} وتفعيلها!`); }
+          else showToast(`تم تفعيل ${aw.name}`);
+          state.animWp = aw.id; saveState(); applyAppearance(); renderAnimWallpapersGrid();
         });
-        grid.appendChild(btn);
+        wrap.appendChild(btn);
+        if (isDl) {
+          const del = document.createElement('button');
+          del.className = 'chip tv-focus'; del.tabIndex = 0;
+          del.style.cssText = 'padding:3px 6px;font-size:0.7rem;border-color:#ef4444;color:#fca5a5;';
+          del.textContent = '🗑️ حذف';
+          del.addEventListener('click', () => {
+            playUISound('click');
+            state.downloadedAnimWps = (state.downloadedAnimWps || []).filter(x => x !== aw.id);
+            if (state.animWp === aw.id) state.animWp = '';
+            saveState(); applyAppearance(); renderAnimWallpapersGrid();
+            showToast(`تم حذف ${aw.name}`);
+          });
+          wrap.appendChild(del);
+        }
+        grid.appendChild(wrap);
       });
     });
   }
@@ -1370,7 +1755,7 @@
       const hp = getHijriParts(dt);
       const isToday = dt.toDateString() === now.toDateString();
       const isWhite = hp.d === 13 || hp.d === 14 || hp.d === 15;
-      out += `<div class="cal-cell ${isToday ? 'today' : ''} ${isWhite ? 'white-day' : ''}">
+      out += `<div class="cal-cell tv-focus ${isToday ? 'today' : ''} ${isWhite ? 'white-day' : ''}" tabindex="0">
         <div class="cal-g">${day}</div>
         <div class="cal-h">${hp.d} ${hp.mName}</div>
       </div>`;
@@ -1424,7 +1809,7 @@
       const diff = h.dt ? Math.round((h.dt - now) / 86400000) : null;
       const gStr = h.dt ? h.dt.toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'حسب الرؤية';
       const row = document.createElement('div');
-      row.className = `holiday-row ${diff !== null && diff <= 30 ? 'upcoming' : ''}`;
+      row.className = `holiday-row tv-focus ${diff !== null && diff <= 30 ? 'upcoming' : ''}`; row.tabIndex = 0;
       row.innerHTML = `<div>
         <div style="font-weight:900;font-size:0.95rem;">${h.title}</div>
         <div style="font-size:0.78rem;color:var(--text-secondary);">${h.dateLabel} · ${h.type}</div>
@@ -1576,11 +1961,18 @@
   function switchSettingsTab(tabId) {
     activeSettingsTab = tabId; clearInterval(monitorTimer); stopFpsMeter();
     document.querySelectorAll('.tab-pane').forEach(p => p.style.display = p.id === tabId ? 'block' : 'none');
-    document.querySelectorAll('#settingsNavPills .nav-pill').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+    document.querySelectorAll('#settingsNavPills .nav-pill').forEach(t => {
+      const isAct = t.dataset.tab === tabId;
+      t.classList.toggle('active', isAct);
+      if (isAct && document.getElementById('settingsActiveTitle')) document.getElementById('settingsActiveTitle').textContent = t.textContent;
+    });
     if (tabId === 'tabMonitor') { updateMonitorStats(); startFpsMeter(); monitorTimer = setInterval(updateMonitorStats, 1500); }
     if (tabId === 'tabAppearance') { renderWallpapersGrid(); renderAnimWallpapersGrid(); loadAndRenderTvInputs(); }
     if (tabId === 'tabScreensaver') renderNotes();
     if (tabId === 'tabQuran') { renderReciterChips(); renderQuranTab(); }
+    if (tabId === 'tabDuas') renderDuasTab();
+    if (tabId === 'tabSongs') renderTrackCatalog('songsList', [...(state.customSongs || []), ...IRAQI_SONGS]);
+    if (tabId === 'tabLatmiyat') renderTrackCatalog('latmiyatList', [...(state.customLats || []), ...LATMIYAT_LIST]);
     if (tabId === 'tabAllApps') renderAllAppsTab();
     if (tabId === 'tabBgKiller') renderBgKillerTab();
     if (tabId === 'tabPrayer') renderPrayerTab();
@@ -1776,7 +2168,18 @@
 
   /* ==================== 8-WORLD SCREENSAVER ==================== */
   function playNextAyah() {
-    if (state.quranEnabled !== 'on' || !document.getElementById('screensaverScreen').classList.contains('active')) return;
+    if (!document.getElementById('screensaverScreen').classList.contains('active')) return;
+    if (state.ssContentMode === 'dua' && state.activeDuaId) {
+      const dua = DUAS_CATALOG.find(d => d.id === state.activeDuaId);
+      if (dua && dua.lines.length) {
+        if (quranIdx >= dua.lines.length) quranIdx = 0;
+        document.getElementById('ssSurahName').textContent = `🤲 ${dua.title} · ${dua.sub}`;
+        document.getElementById('ssQuranAyah').textContent = dua.lines[quranIdx];
+        quranTimer = setTimeout(() => { quranIdx++; playNextAyah(); }, 6500);
+        return;
+      }
+    }
+    if (state.quranEnabled !== 'on') return;
     if (!activeSurahData?.ayahs?.length) {
       document.getElementById('ssSurahName').textContent = '📖 اختر وحمّل سورة من الإعدادات ← القرآن الكريم';
       document.getElementById('ssQuranAyah').textContent = 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ'; return;
@@ -1800,7 +2203,7 @@
     document.getElementById('ssNote').textContent = state.notes[0] || 'تلفاز منتظر — أهلاً بالعائلة';
     updateClock();
 
-    if (state.ssStyle === 'dashboard') {
+    if (state.ssStyle === 'dashboard' || state.ssStyle === 'split-news') {
       const pHtml = kutPrayers.map(p => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.1);"><span>${p.name}</span><b>${format12(p.time24)}</b></div>`).join('');
       document.getElementById('ssDashGrid').innerHTML = `
         <div class="ss-dash-card"><div style="color:var(--accent);font-weight:900;margin-bottom:8px;">🕒 الوقت الآن</div><div style="font-size:2.8rem;font-weight:900;">${document.getElementById('ssTime').textContent}</div><div>${document.getElementById('ssDate').textContent}</div></div>
@@ -1829,86 +2232,43 @@
     }
   }
 
-  /* ==================== FAMILY GAMES (PRESERVED FOCUS) ==================== */
+  /* ==================== برا السالفة (14 قسماً) ==================== */
   function renderGameStage() {
     const stage = document.getElementById('gameStage');
-    if (activeGame === 'salfa') {
-      const cats = Object.keys(SALFA_CATEGORIES); let selCat = cats[0], players = 4;
-      const draw = () => {
-        preserveFocus(stage, () => {
-          stage.innerHTML = `<div style="text-align:center;">
-            <div style="font-size:1.3rem;font-weight:900;color:var(--accent);">🕵️ برا السالفة</div>
-            <div class="chip-group" style="justify-content:center;margin:10px 0;">${cats.map((c,idx) => `<button class="chip tv-focus ${c===selCat?'active':''}" data-cat="${c}" data-fkey="sf-cat-${idx}" tabindex="0">${c}</button>`).join('')}</div>
-            <div class="chip-group" style="justify-content:center;margin-bottom:14px;">${[3,4,5,6].map(n => `<button class="chip tv-focus ${n===players?'active':''}" data-pl="${n}" data-fkey="sf-pl-${n}" tabindex="0">${n} لاعبين</button>`).join('')}</div>
-            <button class="btn-action btn-primary tv-focus" id="btnStartSalfa" data-fkey="sf-start" tabindex="0">🎲 ابدأ الجولة</button></div>`;
-          stage.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { selCat = b.dataset.cat; draw(); }));
-          stage.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', () => { players = Number(b.dataset.pl); draw(); }));
-          stage.querySelector('#btnStartSalfa').addEventListener('click', () => {
-            const words = SALFA_CATEGORIES[selCat], secret = words[Math.floor(Math.random()*words.length)], spy = Math.floor(Math.random()*players);
-            let cur = 0, shown = false;
-            const turnDraw = () => {
-              if (cur >= players) {
-                stage.innerHTML = `<div style="text-align:center;"><h2>ابدأوا النقاش! 🗣️</h2><button class="btn-action btn-primary tv-focus" id="btnReveal" style="margin-top:12px;" tabindex="0">كشف الجاسوس</button></div>`;
-                const revBtn = stage.querySelector('#btnReveal'); revBtn.focus();
-                revBtn.addEventListener('click', () => {
-                  stage.innerHTML = `<div style="text-align:center;"><h2>برا السالفة هو اللاعب ${spy+1}!</h2><div style="font-size:1.8rem;color:var(--accent);font-weight:900;margin:10px 0;">الكلمة: ${secret}</div><button class="btn-action btn-primary tv-focus" id="btnAg" tabindex="0">جولة جديدة</button></div>`;
-                  const ag = stage.querySelector('#btnAg'); ag.focus(); ag.addEventListener('click', draw);
-                }); return;
-              }
-              stage.innerHTML = `<div style="text-align:center;"><h3>دور اللاعب ${cur+1}</h3>
-                ${shown ? `<div style="font-size:2rem;color:var(--accent);font-weight:900;margin:12px 0;">${cur===spy?'أنت برا السالفة 🕵️':secret}</div>` : `<div style="color:var(--text-secondary);margin:12px 0;">اضغط لعرض كلمتك سراً</div>`}
-                <button class="btn-action btn-primary tv-focus" id="btnS" tabindex="0">${shown?'إخفاء والتالي':'اكشف كلمتي'}</button></div>`;
-              const btnS = stage.querySelector('#btnS'); btnS.focus();
-              btnS.addEventListener('click', () => { if (!shown) shown = true; else { cur++; shown = false; } turnDraw(); });
-            }; turnDraw();
-          });
+    const cats = Object.keys(SALFA_CATEGORIES); let selCat = cats[0], players = 4;
+    const draw = () => {
+      preserveFocus(stage, () => {
+        stage.innerHTML = `<div style="text-align:center;">
+          <div style="font-size:1.45rem;font-weight:900;color:var(--accent);margin-bottom:6px;">🕵️ لعبة برا السالفة العائلية (14 قسماً)</div>
+          <div style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:10px;">اختر القسم وعدد اللاعبين ثم مرر الريموت لكل لاعب سراً</div>
+          <div class="chip-group" style="justify-content:center;margin:10px 0;">${cats.map((c,idx) => `<button class="chip tv-focus ${c===selCat?'active':''}" data-cat="${c}" data-fkey="sf-cat-${idx}" tabindex="0">${c}</button>`).join('')}</div>
+          <div class="chip-group" style="justify-content:center;margin:12px 0 16px;">${[3,4,5,6,7,8].map(n => `<button class="chip tv-focus ${n===players?'active':''}" data-pl="${n}" data-fkey="sf-pl-${n}" tabindex="0">${n} لاعبين</button>`).join('')}</div>
+          <button class="btn-action btn-primary tv-focus" id="btnStartSalfa" data-fkey="sf-start" tabindex="0">🎲 ابدأ الجولة الآن</button></div>`;
+        stage.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { playUISound('click'); selCat = b.dataset.cat; draw(); }));
+        stage.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', () => { playUISound('click'); players = Number(b.dataset.pl); draw(); }));
+        stage.querySelector('#btnStartSalfa').addEventListener('click', () => {
+          playUISound('click');
+          const words = SALFA_CATEGORIES[selCat], secret = words[Math.floor(Math.random()*words.length)], spy = Math.floor(Math.random()*players);
+          let cur = 0, shown = false;
+          const turnDraw = () => {
+            if (cur >= players) {
+              stage.innerHTML = `<div style="text-align:center;padding:18px 0;"><h2>ابدأوا النقاش والأسئلة! 🗣️</h2><div style="color:var(--accent-2);margin:8px 0;font-weight:800;">القسم: ${selCat}</div><button class="btn-action btn-primary tv-focus" id="btnReveal" style="margin-top:12px;" tabindex="0">🕵️ كشف اللي برا السالفة</button></div>`;
+              const revBtn = stage.querySelector('#btnReveal'); revBtn.focus();
+              revBtn.addEventListener('click', () => {
+                playUISound('click');
+                stage.innerHTML = `<div style="text-align:center;padding:18px 0;"><h2>اللي برا السالفة هو اللاعب رقم ${spy+1}!</h2><div style="font-size:2rem;color:var(--accent);font-weight:900;margin:12px 0;">الكلمة السرية: ${secret}</div><button class="btn-action btn-primary tv-focus" id="btnAg" tabindex="0">🔄 جولة جديدة</button></div>`;
+                const ag = stage.querySelector('#btnAg'); ag.focus(); ag.addEventListener('click', draw);
+              }); return;
+            }
+            stage.innerHTML = `<div style="text-align:center;padding:18px 0;"><h3>دور اللاعب ${cur+1} من ${players}</h3>
+              ${shown ? `<div style="font-size:2.1rem;color:${cur===spy?'#f87171':'var(--accent)'};font-weight:900;margin:14px 0;">${cur===spy?'أنت برا السالفة! 🕵️':secret}</div>` : `<div style="color:var(--text-secondary);margin:14px 0;">تأكد محد يشوف الشاشة غيرك ثم اضغط لكشف كلمتك</div>`}
+              <button class="btn-action btn-primary tv-focus" id="btnS" tabindex="0">${shown?'إخفاء وتسليم الريموت للتالي':'👁️ اكشف كلمتي'}</button></div>`;
+            const btnS = stage.querySelector('#btnS'); btnS.focus();
+            btnS.addEventListener('click', () => { playUISound('click'); if (!shown) shown = true; else { cur++; shown = false; } turnDraw(); });
+          }; turnDraw();
         });
-      }; draw();
-    } else if (activeGame === 'xo') {
-      let b = Array(9).fill(''), t = 'X', w = null, wl = [], ai = true;
-      const W = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-      const chk = a => { for(const l of W) if(a[l[0]]&&a[l[0]]===a[l[1]]&&a[l[0]]===a[l[2]]) return {w:a[l[0]],l}; return a.every(Boolean)?{w:'D',l:[]}:null; };
-      const draw = () => {
-        preserveFocus(stage, () => {
-          stage.innerHTML = `<div style="display:flex;justify-content:space-between;"><b>${w?(w==='D'?'تعادل!':`فاز ${w}!`):`دور ${t}`}</b>
-            <div><button class="chip tv-focus" id="xM" data-fkey="xo-mode" tabindex="0">${ai?'ضد التلفاز':'لاعبان'}</button> <button class="chip tv-focus" id="xR" data-fkey="xo-reset" tabindex="0">إعادة</button></div></div>
-            <div class="xo-board">${b.map((v,i)=>`<button class="xo-cell tv-focus ${wl.includes(i)?'win':''}" data-i="${i}" data-fkey="xo-c-${i}" tabindex="0">${v}</button>`).join('')}</div>`;
-          stage.querySelector('#xM').addEventListener('click',()=>{ai=!ai;b=Array(9).fill('');t='X';w=null;wl=[];draw();});
-          stage.querySelector('#xR').addEventListener('click',()=>{b=Array(9).fill('');t='X';w=null;wl=[];draw();});
-          stage.querySelectorAll('.xo-cell').forEach(c=>c.addEventListener('click',()=>{
-            const i=Number(c.dataset.i); if(b[i]||w)return; playUISound('click'); b[i]=t; let r=chk(b); if(r){w=r.w;wl=r.l;draw();return;}
-            t=t==='X'?'O':'X'; draw();
-            if(ai&&t==='O'){const e=b.map((v,x)=>v===''?x:-1).filter(x=>x>=0); if(e.length){b[e[Math.floor(Math.random()*e.length)]]='O'; r=chk(b); if(r){w=r.w;wl=r.l;} else t='X'; draw();}}
-          }));
-        });
-      }; draw();
-    } else if (activeGame === 'memory') {
-      const ic = ['🍎','🚗','⚽','🌙','🦁','🎧','🌴','⭐'];
-      let cs = [...ic,...ic].sort(()=>Math.random()-0.5).map((v,i)=>({i,v,o:false,d:false})), pk = [], mv = 0;
-      const draw = () => {
-        preserveFocus(stage, () => {
-          stage.innerHTML = `<div style="display:flex;justify-content:space-between;"><b>الحركات: ${mv}</b><button class="chip tv-focus" id="mR" data-fkey="mem-rst" tabindex="0">إعادة</button></div>
-            <div class="mem-board">${cs.map((c,i)=>`<button class="mem-card tv-focus ${c.d?'matched':''}" data-i="${i}" data-fkey="mem-c-${i}" tabindex="0">${c.o||c.d?c.v:'؟'}</button>`).join('')}</div>`;
-          stage.querySelector('#mR').addEventListener('click',renderGameStage);
-          stage.querySelectorAll('.mem-card').forEach(b=>b.addEventListener('click',()=>{
-            const c=cs[Number(b.dataset.i)]; if(c.o||c.d||pk.length>=2)return; playUISound('click'); c.o=true; pk.push(c); draw();
-            if(pk.length===2){mv++; if(pk[0].v===pk[1].v){pk[0].d=pk[1].d=true;pk=[];draw();}else setTimeout(()=>{pk[0].o=pk[1].o=false;pk=[];draw();},600);}
-          }));
-        });
-      }; draw();
-    } else {
-      let q=0, ans=null;
-      const draw = () => {
-        preserveFocus(stage, () => {
-          if(q>=QUIZ_QUESTIONS.length) q=0;
-          const it=QUIZ_QUESTIONS[q];
-          stage.innerHTML = `<h3>${it.q}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${it.opts.map((o,i)=>`<button class="btn-action tv-focus" data-i="${i}" data-fkey="qz-${i}" style="${ans!==null&&i===it.ans?'background:#10b981;color:#041b12;':''}" tabindex="0">${o}</button>`).join('')}</div>
-            ${ans!==null?'<button class="btn-action btn-primary tv-focus" id="qN" data-fkey="qz-next" tabindex="0">السؤال التالي ⬅️</button>':''}`;
-          stage.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>{if(ans===null){ans=Number(b.dataset.i);draw();}}));
-          const n=stage.querySelector('#qN'); if(n) { n.addEventListener('click',()=>{q++;ans=null;draw(); stage.querySelector('[data-fkey="qz-0"]')?.focus();}); }
-        });
-      }; draw();
-    }
+      });
+    }; draw();
   }
 
   /* ==================== APPEARANCE & BINDINGS ==================== */
@@ -1919,11 +2279,7 @@
     const wp = WALLPAPERS.find(w => w.id === state.bgMode) || WALLPAPERS[0];
     const wpUrl = (state.bgMode === 'custom' && state.customWp) ? state.customWp : wp.url;
     document.getElementById('wallpaperLayer').style.backgroundImage = `url('${wpUrl}')`;
-    const animEl = document.getElementById('animWallpaperLayer');
-    if (animEl) {
-      if (state.animWp) { animEl.className = `anim-wp-layer active anim-${state.animWp}`; }
-      else { animEl.className = 'anim-wp-layer'; }
-    }
+    if (state.animWp) startAnimCanvas(state.animWp); else stopAnimCanvas();
     const ssQ = document.getElementById('ssQuranBox');
     if (ssQ) { ssQ.className = `ss-quran-pill qstyle-${state.quranStyle || 'royal-box'}`; }
 
@@ -2062,6 +2418,37 @@
       }
     });
 
+
+    document.getElementById('btnUseQuranSS').addEventListener('click', () => {
+      playUISound('click'); state.ssContentMode = 'quran'; saveState(); renderDuasTab();
+      showToast('تم إرجاع شاشة الاستراحة للقرآن الكريم');
+    });
+    const stopAud = () => { playUISound('click'); window.AndroidTVBridge?.stopCachedTrack(); activePlayingId = ''; showToast('تم إيقاف الصوت'); if (activeSettingsTab === 'tabSongs') renderTrackCatalog('songsList', [...(state.customSongs || []), ...IRAQI_SONGS]); if (activeSettingsTab === 'tabLatmiyat') renderTrackCatalog('latmiyatList', [...(state.customLats || []), ...LATMIYAT_LIST]); };
+    document.getElementById('btnStopAudio1').addEventListener('click', stopAud);
+    document.getElementById('btnStopAudio2').addEventListener('click', stopAud);
+    document.getElementById('btnAddCustomSong').addEventListener('click', () => {
+      playUISound('click');
+      const title = document.getElementById('customSongTitle').value.trim();
+      const url = document.getElementById('customSongUrl').value.trim();
+      if (!title) return showToast('اكتب اسم الأغنية');
+      const item = { id: 'cs_' + Date.now(), title, artist: 'مخصص', q: title, url };
+      state.customSongs = [item, ...(state.customSongs || [])]; saveState();
+      document.getElementById('customSongTitle').value = ''; document.getElementById('customSongUrl').value = '';
+      renderTrackCatalog('songsList', [...state.customSongs, ...IRAQI_SONGS]);
+      if (window.AndroidTVBridge?.downloadAudioTrack) { showToast(`جاري تحميل ${title}...`); window.AndroidTVBridge.downloadAudioTrack(item.id, title, url); }
+    });
+    document.getElementById('btnAddCustomLat').addEventListener('click', () => {
+      playUISound('click');
+      const title = document.getElementById('customLatTitle').value.trim();
+      const url = document.getElementById('customLatUrl').value.trim();
+      if (!title) return showToast('اكتب اسم القصيدة');
+      const item = { id: 'cl_' + Date.now(), title, artist: 'رادود مخصص', q: title, url };
+      state.customLats = [item, ...(state.customLats || [])]; saveState();
+      document.getElementById('customLatTitle').value = ''; document.getElementById('customLatUrl').value = '';
+      renderTrackCatalog('latmiyatList', [...state.customLats, ...LATMIYAT_LIST]);
+      if (window.AndroidTVBridge?.downloadAudioTrack) { showToast(`جاري تحميل ${title}...`); window.AndroidTVBridge.downloadAudioTrack(item.id, title, url); }
+    });
+
     document.getElementById('btnExitToGoogleTV').addEventListener('click', () => { playUISound('click'); window.AndroidTVBridge?.exitToGoogleTV(); });
 
     document.getElementById('btnWizardRefresh').addEventListener('click', () => { playUISound('click'); renderPermissionsList('wizardPermsList'); });
@@ -2095,12 +2482,6 @@
       playUISound('click'); state.animWp = ''; saveState(); applyAppearance(); renderAnimWallpapersGrid();
       showToast('تم إيقاف الخلفية المتحركة');
     });
-
-
-    document.querySelectorAll('#gamesTabs .chip').forEach(b => b.addEventListener('click', () => {
-      playUISound('click'); document.querySelectorAll('#gamesTabs .chip').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); activeGame = b.dataset.game; renderGameStage();
-    }));
 
     document.getElementById('wpUploadInput').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;

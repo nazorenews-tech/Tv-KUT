@@ -11,8 +11,8 @@ android {
         applicationId = "com.homehub.tv"
         minSdk = 21
         targetSdk = 34
-        versionCode = 8
-        versionName = "8.0.0"
+        versionCode = 10
+        versionName = "10.0.0"
     }
 
     buildTypes {

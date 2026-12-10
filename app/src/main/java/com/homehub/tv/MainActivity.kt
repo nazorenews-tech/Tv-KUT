@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.media.MediaPlayer
 import android.media.tv.TvContract
 import android.media.tv.TvInputInfo
 import android.media.tv.TvInputManager
@@ -37,8 +38,10 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -49,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     private var lastCpuIdle: Long = 0L
     private var lastSelfCpuTicks: Long = 0L
     private var lastSelfWallMs: Long = 0L
+    private var mediaPlayer: MediaPlayer? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,6 +90,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
+    }
+
+    override fun onDestroy() {
+        try { mediaPlayer?.release(); mediaPlayer = null } catch (_: Exception) {}
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -415,6 +424,141 @@ class MainActivity : AppCompatActivity() {
                     )
                 } catch (_: Exception) {}
             }
+        }
+
+        private fun getAudioCacheDir(): File {
+            val d = File(filesDir, "audio_cache")
+            if (!d.exists()) d.mkdirs()
+            return d
+        }
+
+        @JavascriptInterface
+        fun getCachedAudioTracks(): String {
+            val arr = JSONArray()
+            try {
+                val files = getAudioCacheDir().listFiles() ?: emptyArray()
+                for (f in files) {
+                    if (f.name.endsWith(".mp3") && f.length() > 1024L) {
+                        arr.put(f.name.removeSuffix(".mp3"))
+                    }
+                }
+            } catch (_: Exception) {}
+            return arr.toString()
+        }
+
+        @JavascriptInterface
+        fun downloadAudioTrack(trackId: String, query: String, directUrl: String) {
+            Thread {
+                var ok = false
+                var msg = "تعذر العثور على ملف صوتي مباشر"
+                try {
+                    var targetUrl = directUrl.trim()
+                    if (targetUrl.isEmpty()) {
+                        val qEnc = URLEncoder.encode(query, "UTF-8")
+                        val searchUrl = "https://archive.org/advancedsearch.php?q=$qEnc+AND+mediatype:(audio)&fl[]=identifier&rows=4&output=json"
+                        val sConn = (URL(searchUrl).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 6000; readTimeout = 6000
+                        }
+                        val sText = sConn.inputStream.bufferedReader().readText()
+                        sConn.disconnect()
+                        val docs = JSONObject(sText).optJSONObject("response")?.optJSONArray("docs")
+                        if (docs != null) {
+                            for (i in 0 until docs.length()) {
+                                val ident = docs.getJSONObject(i).optString("identifier")
+                                if (ident.isEmpty()) continue
+                                val metaConn = (URL("https://archive.org/metadata/$ident").openConnection() as HttpURLConnection).apply {
+                                    connectTimeout = 6000; readTimeout = 6000
+                                }
+                                val metaText = metaConn.inputStream.bufferedReader().readText()
+                                metaConn.disconnect()
+                                val mFiles = JSONObject(metaText).optJSONArray("files") ?: continue
+                                for (j in 0 until mFiles.length()) {
+                                    val fname = mFiles.getJSONObject(j).optString("name")
+                                    if (fname.endsWith(".mp3", ignoreCase = true)) {
+                                        targetUrl = "https://archive.org/download/$ident/" + URLEncoder.encode(fname, "UTF-8").replace("+", "%20")
+                                        break
+                                    }
+                                }
+                                if (targetUrl.isNotEmpty()) break
+                            }
+                        }
+                    }
+
+                    if (targetUrl.isNotEmpty()) {
+                        val outFile = File(getAudioCacheDir(), "$trackId.mp3")
+                        val dConn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 8000; readTimeout = 20000
+                            instanceFollowRedirects = true
+                        }
+                        dConn.inputStream.use { inp ->
+                            FileOutputStream(outFile).use { out ->
+                                val buf = ByteArray(16384)
+                                var total = 0L
+                                while (true) {
+                                    val r = inp.read(buf)
+                                    if (r <= 0) break
+                                    out.write(buf, 0, r)
+                                    total += r
+                                    if (total > 22L * 1024L * 1024L) break
+                                }
+                            }
+                        }
+                        dConn.disconnect()
+                        if (outFile.length() > 2048L) {
+                            ok = true
+                            msg = "تم التحميل بنجاح (${outFile.length() / 1024} KB)"
+                        } else {
+                            outFile.delete()
+                        }
+                    }
+                } catch (_: Exception) {}
+                val qId = JSONObject.quote(trackId)
+                val qMsg = JSONObject.quote(msg)
+                runOnUiThread {
+                    webView.evaluateJavascript("window.onAudioDownloadDone && window.onAudioDownloadDone($qId, $ok, $qMsg)", null)
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun playCachedTrack(trackId: String): Boolean {
+            return try {
+                val f = File(getAudioCacheDir(), "$trackId.mp3")
+                if (!f.exists()) return false
+                runOnUiThread {
+                    try {
+                        mediaPlayer?.stop()
+                        mediaPlayer?.release()
+                        mediaPlayer = MediaPlayer().apply {
+                            setDataSource(f.absolutePath)
+                            isLooping = true
+                            prepare()
+                            start()
+                        }
+                    } catch (_: Exception) {}
+                }
+                true
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun stopCachedTrack() {
+            runOnUiThread {
+                try {
+                    mediaPlayer?.stop()
+                    mediaPlayer?.release()
+                    mediaPlayer = null
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun deleteAudioTrack(trackId: String): Boolean {
+            return try {
+                stopCachedTrack()
+                val f = File(getAudioCacheDir(), "$trackId.mp3")
+                if (f.exists()) f.delete() else true
+            } catch (_: Exception) { false }
         }
 
         @JavascriptInterface
